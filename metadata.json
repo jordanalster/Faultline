@@ -1,0 +1,6 @@
+{
+  "name": "Faultline",
+  "description": "Grounded gridless WEGO tactical mech game with armored cockpit cam, real-time mission replay theater, and reactive AI Dungeon Master.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

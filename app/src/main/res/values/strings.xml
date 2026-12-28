@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Faultline</string>
+    <string name="ai_dm_live_notice">GEMINI AI LOGIC · Live Broker comms secured via Firebase App Check</string>
+    <string name="ai_dm_local_notice">LOCAL SCRIPT FALLBACK · Reconnect or retry for live Gemini comms</string>
+    <string name="cd_hangar_banner">Underground industrial mech hangar bay</string>
+    <string name="cd_voss_portrait">Broker Gunther Voss portrait</string>
+    <string name="cd_fracture_banner">Fractured tectonic sinkhole canyon</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_export_json">Export replay JSON</string>
+    <string name="cd_watch_cockpit">Toggle armored cockpit camera</string>
+</resources>
