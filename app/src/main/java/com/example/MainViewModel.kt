@@ -83,6 +83,7 @@ import com.example.simulation.SortieStoryEngine
 sealed interface AppScreen {
     data object StartMenu : AppScreen
     data object NewCampaign : AppScreen
+    data object IntroPrologue : AppScreen
     data object Hangar : AppScreen
     data object Mission : AppScreen
     data object SortieStory : AppScreen
@@ -99,6 +100,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _screen = MutableStateFlow<AppScreen>(AppScreen.StartMenu)
     val screen: StateFlow<AppScreen> = _screen.asStateFlow()
+
+    private val _showIntroPrologue = MutableStateFlow(false)
+    val showIntroPrologue: StateFlow<Boolean> = _showIntroPrologue.asStateFlow()
 
     private val _saveSlots = MutableStateFlow<List<SaveSlotSummary>>(emptyList())
     val saveSlots: StateFlow<List<SaveSlotSummary>> = _saveSlots.asStateFlow()
@@ -253,6 +257,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         audio.play(SfxEvent.UI_CLICK, 0.55f)
         audio.criticalTension = false
         audio.setTrack(MusicTrack.MENU_THEME)
+        _showIntroPrologue.value = false
         _screen.value = AppScreen.StartMenu
         viewModelScope.launch { _saveSlots.value = repo.listSaveSummaries() }
     }
@@ -271,6 +276,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     } else loaded
                 }
             }
+            _showIntroPrologue.value = false
             audio.setTrack(MusicTrack.HANGAR)
             _screen.value = AppScreen.Hangar
             refreshBriefing()
@@ -291,6 +297,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _companionScene.value = null
             _companionReply.value = null
             _saveSlots.value = repo.listSaveSummaries()
+            _showIntroPrologue.value = false
             audio.setTrack(MusicTrack.HANGAR)
             _screen.value = AppScreen.Hangar
             refreshBriefing()
@@ -481,6 +488,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun openNewCampaign() {
         audio.play(SfxEvent.UI_CLICK, 0.6f)
         audio.setTrack(MusicTrack.CONVERSATION)
+        _showIntroPrologue.value = false
         _screen.value = AppScreen.NewCampaign
     }
 
@@ -498,7 +506,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         startingMechClass: MechClass
     ) {
         audio.play(SfxEvent.EQUIP_CLUNK, 0.7f)
-        audio.setTrack(MusicTrack.HANGAR)
+        audio.setTrack(MusicTrack.CONVERSATION)
         val nextSettings = _settings.value.copy(difficulty = difficulty)
         _settings.value = nextSettings
         val fresh = CatalogData.createNewCampaign(
@@ -524,8 +532,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             repo.saveHangarCampaign(fresh)
             _saveSlots.value = repo.listSaveSummaries()
         }
-        _screen.value = AppScreen.Hangar
+        _showIntroPrologue.value = true
+        _screen.value = AppScreen.IntroPrologue
         refreshBriefing()
+    }
+
+    fun completeIntroPrologue() {
+        audio.play(SfxEvent.EQUIP_CLUNK, 0.65f)
+        audio.setTrack(MusicTrack.HANGAR)
+        _showIntroPrologue.value = false
+        _screen.value = AppScreen.Hangar
     }
 
     fun selectMechClass(cls: MechClass) {

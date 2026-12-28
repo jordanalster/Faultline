@@ -8,4 +8,9 @@
     <string name="cd_back">Navigate back</string>
     <string name="cd_export_json">Export replay JSON</string>
     <string name="cd_watch_cockpit">Toggle armored cockpit camera</string>
+    <string name="cd_toggle_audio">Toggle audio mute</string>
+    <string name="cd_previous_slide">Previous prologue slide</string>
+    <string name="intro_skip">SKIP INTRO</string>
+    <string name="intro_continue">CONTINUE</string>
+    <string name="intro_enter_bay2">ENTER BAY 2</string>
 </resources>

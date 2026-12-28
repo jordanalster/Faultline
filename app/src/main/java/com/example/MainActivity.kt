@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.configureAppCheckIfAvailable
 import com.example.ui.screens.HangarScreen
+import com.example.ui.screens.IntroPrologueScreen
 import com.example.ui.screens.MissionScreen
 import com.example.ui.screens.NewCampaignScreen
 import com.example.ui.screens.ReplayTheaterScreen
@@ -89,6 +90,14 @@ class MainActivity : ComponentActivity() {
                         initialDifficulty = settings.difficulty,
                         onBackToMenu = vm::openStartMenu,
                         onStartCampaign = vm::startNewCampaign
+                    )
+                    AppScreen.IntroPrologue -> IntroPrologueScreen(
+                        origin = ledger.origin,
+                        callsign = ledger.callsign,
+                        audioMuted = audioMuted,
+                        onToggleMute = vm::toggleMute,
+                        onComplete = vm::completeIntroPrologue,
+                        onSkip = vm::completeIntroPrologue
                     )
                     AppScreen.Hangar -> HangarScreen(
                         ledger = ledger,
