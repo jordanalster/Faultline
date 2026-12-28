@@ -273,7 +273,7 @@ object ShopCatalog {
             category = ShopPartCategory.ORDNANCE, sponsorCompany = CompanyClient.K_TRUST,
             basePrice = 23_000, defaultMaxStock = 2, weightTons = 4.6f,
             weaponDamage = 86, weaponHeat = 19,
-            tag = "BREAKER", description = "Vex's dream rig. One point-blank punch splits composite chests open.",
+            tag = "BREAKER", description = "Teague's dream rig. One point-blank punch splits composite chests open.",
             preferredPersonalities = setOf(CompanionPersonality.BOLD_FLANKER),
             isSensitive = true
         ),

@@ -1,5 +1,11 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -88,6 +94,7 @@ import com.example.ui.components.AttitudeReactionStrip
 import com.example.ui.components.BunkerImage
 import com.example.ui.components.BunkerPanel
 import com.example.ui.components.CodexModal
+import com.example.ui.components.FittedStill
 import com.example.ui.components.HazardStripeRule
 import com.example.ui.components.PlayerPortraitView
 import com.example.ui.components.StencilBadge
@@ -139,6 +146,7 @@ fun HangarScreen(
     companionReply: Pair<String, String>?,
     audioMuted: Boolean,
     bayBanter: Pair<String, String>?,
+    bayBanterHistory: List<Pair<String, String>> = emptyList(),
     replays: List<ReplayEntity>,
     onToggleMute: () -> Unit,
     onSelectClass: (MechClass) -> Unit,
@@ -181,6 +189,7 @@ fun HangarScreen(
     var tab by remember { mutableStateOf(HangarTab.LEDGER) }
     var showArchiveInLedger by remember { mutableStateOf(false) }
     var showCodex by remember { mutableStateOf(false) }
+    var showChatterDialog by remember { mutableStateOf(false) }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -264,25 +273,43 @@ fun HangarScreen(
                         onOpenMenu = onOpenMenu
                     )
                     HazardStripeRule()
-                    // Subtle live Bay 2 mechanic & pilot banter ticker
+                    // Live Bay 2 mechanic & pilot banter ticker (wraps cleanly, tap for recent log)
                     if (bayBanter != null) {
-                        Row(
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(VoidCoal)
-                                .padding(horizontal = 14.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                .clickable { showChatterDialog = true }
+                                .animateContentSize()
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                                .testTag("bay_banter_ticker")
                         ) {
-                            StencilBadge(text = bayBanter.first, color = AmberTelemetry, backgroundColor = OliveDrabDeep)
-                            Text(
-                                bayBanter.second,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = StencilMuted,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
+                            AnimatedContent(
+                                targetState = bayBanter,
+                                transitionSpec = {
+                                    fadeIn(animationSpec = tween(240)) togetherWith fadeOut(animationSpec = tween(180))
+                                },
+                                label = "bay_banter_crossfade"
+                            ) { currentBanter ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.Top,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    StencilBadge(
+                                        text = currentBanter.first,
+                                        color = AmberTelemetry,
+                                        backgroundColor = OliveDrabDeep
+                                    )
+                                    Text(
+                                        currentBanter.second,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = StencilMuted,
+                                        maxLines = 4,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -422,6 +449,12 @@ fun HangarScreen(
                 onDismiss = { showCodex = false }
             )
         }
+        if (showChatterDialog) {
+            BayChatterDialog(
+                history = bayBanterHistory.ifEmpty { listOfNotNull(bayBanter) },
+                onDismiss = { showChatterDialog = false }
+            )
+        }
     }
 }
 
@@ -437,9 +470,9 @@ private fun HangarHeaderBanner(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(156.dp)
+            .height(166.dp)
     ) {
-        BunkerImage(
+        FittedStill(
             resId = R.drawable.img_hangar_bay,
             contentDescription = stringResource(R.string.cd_hangar_banner),
             modifier = Modifier.fillMaxSize()
@@ -692,7 +725,7 @@ private fun CampaignLedgerTab(
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            "Standings with Gunther Voss and your wingmen are never tallied on paper—listen to how they talk on the net.",
+            "Standings with Gunther West and your wingmen are never tallied on paper—listen to how they talk on the net.",
             style = MaterialTheme.typography.bodySmall,
             color = StencilMuted
         )
@@ -762,7 +795,7 @@ private fun CampaignLedgerTab(
     }
 
     // Events History Log
-    BunkerPanel(title = "COMBAT & LEDGER LOG", rightTag = "${ledger.dropsCompleted} DROPS") {
+    BunkerPanel(title = "COMBAT & LEDGER LOG", rightTag = "${ledger.dropsCompleted} SORTIES") {
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             ledger.eventsLog.takeLast(8).reversed().forEach { ev ->
                 Row(modifier = Modifier.fillMaxWidth()) {
@@ -791,7 +824,7 @@ private fun SquadRosterTab(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BunkerPanel(title = "BROKER SQUAD ROSTER", rightTag = "ASSIGNED ${ledger.activeSquadIds.size}/2") {
             Text(
-                "Assigned wingmen take a 15–20% payout cut and act autonomously on drops according to their personality and bond with ${ledger.callsign}.",
+                "Assigned wingmen take a 15–20% payout cut and act autonomously on sorties according to their personality and bond with ${ledger.callsign}.",
                 style = MaterialTheme.typography.bodySmall,
                 color = StencilMuted
             )
@@ -850,7 +883,7 @@ private fun SquadRosterTab(
                                             )
                                         }
                                         StencilBadge(
-                                            text = if (assigned) "ON DROP" else if (c.recruited) "STANDBY" else "AVAILABLE",
+                                            text = if (assigned) "ASSIGNED" else if (c.recruited) "STANDBY" else "AVAILABLE",
                                             color = if (assigned) PhosphorGreen else StencilMuted,
                                             backgroundColor = if (assigned) PhosphorTint else OliveDrabDeep
                                         )
@@ -900,7 +933,7 @@ private fun SquadRosterTab(
                                             contentColor = StencilCream
                                         )
                                     ) {
-                                        Text(if (assigned) "REMOVE FROM DROP" else "ASSIGN TO DROP", style = MaterialTheme.typography.labelMedium)
+                                        Text(if (assigned) "REMOVE FROM SORTIE" else "ASSIGN TO SORTIE", style = MaterialTheme.typography.labelMedium)
                                     }
                                     if (ledger.hasRomanceStill(c.id)) {
                                         Button(
@@ -933,7 +966,7 @@ private fun SquadRosterTab(
                 rightTag = "NON-COMBAT // ${supportStaff.size} ON STATION"
             ) {
                 Text(
-                    "Bay 2 specialists stay inside the bunker during sorties—running EW relay discipline, tactical traffic decryption, and cockpit trauma recovery. Talk to them on COMMS between drops.",
+                    "Bay 2 specialists stay inside the bunker during sorties—running EW relay discipline, tactical traffic decryption, and cockpit trauma recovery. Talk to them on COMMS between sorties.",
                     style = MaterialTheme.typography.bodySmall,
                     color = StencilMuted
                 )
@@ -1045,11 +1078,11 @@ private fun RomanceSceneDialog(
     val addr = ledger.addressFor(partner)
     val sceneText = when (partner.id) {
         "cmp_kestrel" ->
-            "The corridor hum fades when the steel door latches shut. Off the clock, without the flight jacket and comms rig, Vex laughs quiet for once—warm amber desk lamp catching her shoulders. \"No radios tonight, $addr.\" The lamp clicks off, and the bunker feels miles away until the morning siren."
+            "The corridor hum fades when the steel door latches shut. Off the clock, without the flight jacket and comms rig, Teague laughs quiet for once—warm amber desk lamp catching her shoulders. \"No radios tonight, $addr.\" The lamp clicks off, and the bunker feels miles away until the morning siren."
         "cmp_priya" ->
             "For the first time all week, Priya's headset sits unplugged on the bunk rail. Warm cage-lamp light cuts across the steel bench as she leans back over her forearms and smiles without a trace of EW tension. \"All bands on mute until first bell, $addr.\" The latch clicks home, and the hum of Bay 2 fades into quiet."
         "cmp_hale" ->
-            "For the first time in years, Hale leaves the flak collar on the bench. Two dented tin glasses sit on the crate between you. He leans back against the bulkhead, tension finally draining out of his jaw. \"Stay,\" he murmurs. The bay lights dim past midnight, and neither of you checks the roster."
+            "For the first time in years, Rossi leaves the flak collar on the bench. Two dented tin glasses sit on the crate between you. He leans back against the bulkhead, tension finally draining out of his jaw. \"Stay,\" he murmurs. The bay lights dim past midnight, and neither of you checks the roster."
         "cmp_droz" ->
             "The kettle cools forgotten on the shelf while Droz trades his heavy canvas coat for a soft flannel. Quiet, dry humor gives way to closeness you never hear on the net. \"I like it better down here with the comms pulled, $addr.\" A heavy latch, a soft glow fading to dark, and a long quiet night before launch."
         else ->
@@ -1177,13 +1210,11 @@ private fun ContractBriefingTab(
     }
     var expandedAct by remember(activeContract.act) { mutableStateOf(activeContract.act) }
 
-    // Pre-Sortie Comms Lounge: Talk to Gunther Voss OR your squadmates before dropping!
+    // Pre-Sortie Comms Lounge: Talk to Gunther West OR your squadmates before deploying
     BunkerPanel(
         title = "PRE-SORTIE COMMS LOUNGE",
         accentColor = if (preSortieSpeakerId == "voss") AmberTelemetry else PhosphorGreen,
-        rightTag = if (preSortieSpeakerId == "voss") {
-            dmMessage?.sourceBadge ?: if (dmIsLive) "GEMINI AI DM" else "LOCAL SCRIPT"
-        } else "SQUAD INTERCOM"
+        rightTag = if (preSortieSpeakerId == "voss") "BAY 2 COMMS" else "SQUAD INTERCOM"
     ) {
         Row(
             modifier = Modifier
@@ -1239,34 +1270,7 @@ private fun ContractBriefingTab(
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            if (dmError != null) {
-                AlertPill("COMMS ERROR: $dmError", isDanger = true)
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = onRetryBriefing,
-                        modifier = Modifier.weight(1f).height(48.dp),
-                        shape = RoundedCornerShape(2.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = AmberTelemetry, contentColor = VoidCoal)
-                    ) {
-                        Text("RETRY GEMINI", style = MaterialTheme.typography.labelSmall)
-                    }
-                    Button(
-                        onClick = onUseLocalScript,
-                        modifier = Modifier.weight(1f).height(48.dp),
-                        shape = RoundedCornerShape(2.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = OliveDrab, contentColor = StencilCream)
-                    ) {
-                        Text("LOCAL SCRIPT", style = MaterialTheme.typography.labelSmall)
-                    }
-                }
-            } else {
-                AlertPill(
-                    stringResource(if (dmIsLive) R.string.ai_dm_live_notice else R.string.ai_dm_local_notice),
-                    isDanger = false
-                )
-            }
+            Spacer(Modifier.height(4.dp))
 
             if (dmMessage != null && dmMessage.choices.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
@@ -1462,7 +1466,7 @@ private fun ContractBriefingTab(
         ) {
             Icon(Icons.Filled.PlayArrow, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("DROP INTO ${activeContract.sector.take(10)}", style = MaterialTheme.typography.labelLarge)
+            Text("DEPLOY TO ${activeContract.sector.take(10)}", style = MaterialTheme.typography.labelLarge)
         }
     }
 
@@ -1574,7 +1578,7 @@ private fun ContractBriefingTab(
                                         done -> "CLEARED"
                                         curr -> "NEXT"
                                         c.hasBoss -> "BOSS"
-                                        else -> "DROP"
+                                        else -> "DEPLOY"
                                     },
                                     color = when {
                                         !contractUnlocked -> StencilMuted.copy(alpha = 0.65f)
@@ -1682,3 +1686,98 @@ private fun ReplaysLibraryTab(
         }
     }
 }
+
+@Composable
+private fun BayChatterDialog(
+    history: List<Pair<String, String>>,
+    onDismiss: () -> Unit
+) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(VoidCoal.copy(alpha = 0.90f))
+                .clickable(onClick = onDismiss)
+                .padding(horizontal = 18.dp, vertical = 28.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 520.dp)
+                    .fillMaxWidth()
+                    .background(BunkerObsidian, RoundedCornerShape(4.dp))
+                    .border(1.5.dp, AmberTelemetry.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
+                    .clickable(enabled = false) {}
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text("BAY 2 CHATTER", style = MaterialTheme.typography.titleMedium, color = AmberTelemetry)
+                        Text("RECENT INTERCOM TRAFFIC", style = MaterialTheme.typography.labelSmall, color = StencilMuted)
+                    }
+                    StencilBadge(text = "${history.size} LOGGED", color = PhosphorGreen, backgroundColor = PhosphorTint)
+                }
+                HazardStripeRule()
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (history.isEmpty()) {
+                        Text(
+                            "Bay intercom is quiet.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = StencilMuted
+                        )
+                    } else {
+                        history.take(8).forEach { (speaker, line) ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(VoidCoal, RoundedCornerShape(3.dp))
+                                    .border(1.dp, SteelBorder, RoundedCornerShape(3.dp))
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                StencilBadge(
+                                    text = speaker,
+                                    color = AmberTelemetry,
+                                    backgroundColor = OliveDrabDeep
+                                )
+                                Text(
+                                    line,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = StencilCream,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("dismiss_bay_chatter_dialog"),
+                    shape = RoundedCornerShape(3.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = AmberTelemetry, contentColor = VoidCoal)
+                ) {
+                    Text("CLOSE", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
+

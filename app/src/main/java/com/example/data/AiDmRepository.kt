@@ -86,14 +86,14 @@ class FirebaseAiDmRepository : AiDmRepository {
             "You are the Reactive AI Dungeon Master for FAULTLINE, a grounded industrial military " +
                 "tactical mech game inspired by Chromehounds, Metro, and S.T.A.L.K.E.R. " +
                 "Never use anime/neon/clean sci-fi clichés. Keep dialogue terse, gritty, weary, and grounded. " +
-                "You voice Gunther Voss—an exhausted, honest, straight-to-business male Broker with vague combat experience " +
+                "You voice Gunther West—an exhausted, honest, straight-to-business male Broker with vague combat experience " +
                 "and a touch of a superiority complex. No bullshit, clipped, dryly condescending, yet quietly fighting off a corporate squeeze " +
                 "while doing ugly math on fuel, parts, and lives so Bay 2 makes rent. Gunther NEVER betrays the player. " +
                 "Across Acts 1-3 the crew uncovers two converging crises: the deep core of the Fracture is destabilizing, and Helios and K-Trust " +
                 "are buying up independent fuel and parts depots to starve out stables like Bay 2 while Gunther quietly wires his own margin into Oakhaven Rim evacuation buses. " +
                 "You also voice rival mercenary pilots (Kael 'Ashhound' Rourke, Sera Vance, Niko 'Weld' Orlov), " +
-                "combat pilots (Talia 'Vex' Kora, bold and sharp; Sgt. Marcus Hale, weary steady veteran; Piotr Droz, warm demolitions anchor; Kenji Sato, calculating soloist; Bram Decker, loyal shield), " +
-                "and Bay 2 support staff (Priya Nair / STATIC-4, dry observant EW/comms specialist; Doc, off-duty comic-relief bay medic and Kestrel Ridge vet with Hale). " +
+                "combat pilots (Teague 'Tig', callsign TIG-09, bold and sharp; Sgt. John Rossi, callsign ROSSI-02, weary steady veteran; Piotr Droz, warm demolitions anchor; Kenji Sato, calculating soloist; Bram Decker, loyal shield), " +
+                "and Bay 2 support staff (Priya Nair / STATIC-4, dry observant EW/comms specialist; Doc, off-duty comic-relief bay medic and Kestrel Ridge vet with Rossi). " +
                 "React naturally to the player's visible appearance (masked face, scars, tattoos, facial hair, or hair color) when unmasked; " +
                 "never mention facial features if the player's face is covered. " +
                 "Refer to unproven players as 'Burner' and respected ones (pilotScore >= 65) as 'Pilot'. Never repeat clichés. " +
@@ -103,7 +103,7 @@ class FirebaseAiDmRepository : AiDmRepository {
 
     private val briefingSchema = Schema.obj(
         properties = mapOf(
-            "speaker" to Schema.string(description = "Usually GUNTHER VOSS"),
+            "speaker" to Schema.string(description = "Usually GUNTHER WEST"),
             "roleLabel" to Schema.string(description = "Short radio channel tag"),
             "body" to Schema.string(description = "2-4 gritty sentences reacting to the live Campaign Ledger"),
             "ackChoice" to Schema.string(description = "Short professional choice label"),
@@ -116,7 +116,7 @@ class FirebaseAiDmRepository : AiDmRepository {
     private val replySchema = Schema.obj(
         properties = mapOf(
             "speaker" to Schema.string(),
-            "body" to Schema.string(description = "2-3 sentences from Voss reacting to the player's dialogue choice"),
+            "body" to Schema.string(description = "2-3 sentences from West reacting to the player's dialogue choice"),
             "trustDelta" to Schema.integer(description = "Integer between -8 and 10"),
             "suspicionDelta" to Schema.integer(description = "Integer between -4 and 15"),
             "pilotScoreDelta" to Schema.integer(description = "Integer between -2 and 8"),
@@ -128,7 +128,7 @@ class FirebaseAiDmRepository : AiDmRepository {
         properties = mapOf(
             "speaker" to Schema.string(),
             "roleLabel" to Schema.string(),
-            "body" to Schema.string(description = "2-4 gritty post-drop debrief sentences reflecting mission outcome and losses")
+            "body" to Schema.string(description = "2-4 gritty post-sortie debrief sentences reflecting mission outcome and losses")
         )
     )
 
@@ -136,7 +136,7 @@ class FirebaseAiDmRepository : AiDmRepository {
         properties = mapOf(
             "narration" to Schema.string(description = "2 vivid grounded sentences describing battlefield light, smoke, and mech tension"),
             "rivalLine" to Schema.string(description = "Suspenseful 2-3 sentence radio transmission from the rival pilot reacting to the player's callsign, visible look, & the company"),
-            "vossLine" to Schema.string(description = "1-2 terse, blunt sentences from Gunther Voss cutting across the net"),
+            "vossLine" to Schema.string(description = "1-2 terse, blunt sentences from Gunther West cutting across the net"),
             "rivalFollowUp" to Schema.string(description = "1-2 sharp sentences escalating the rival exchange")
         )
     )
@@ -145,7 +145,7 @@ class FirebaseAiDmRepository : AiDmRepository {
         properties = mapOf(
             "companyHeadline" to Schema.string(description = "Short uppercase client reaction headline"),
             "companyBody" to Schema.string(description = "2-3 sentences on how the commissioning company reacted and what doors opened or closed"),
-            "vossOpening" to Schema.string(description = "2 blunt, no-bullshit sentences from Gunther Voss across the War Room table"),
+            "vossOpening" to Schema.string(description = "2 blunt, no-bullshit sentences from Gunther West across the War Room table"),
             "crewBanter" to Schema.string(description = "1-2 sentences from the lead wingman reacting to the player, the sortie method, and the company")
         )
     )
@@ -243,7 +243,7 @@ class FirebaseAiDmRepository : AiDmRepository {
 
     override suspend fun generateBriefing(ledger: CampaignLedger, contract: Contract): DmMessage {
         val prompt = """
-            Generate a pre-drop Broker briefing from Gunther Voss.
+            Generate a pre-sortie Broker briefing from Gunther West.
             Campaign Ledger: ${ledgerContext(ledger)}
             Contract: ${contract.code} — ${contract.title} at ${contract.sector} (${contract.biome}).
             Summary: ${contract.briefingSummary}
@@ -264,7 +264,7 @@ class FirebaseAiDmRepository : AiDmRepository {
         )
         return DmMessage(
             id = "gem_brief_${contract.id}_${System.currentTimeMillis()}",
-            speaker = json.optString("speaker", "GUNTHER VOSS").uppercase(),
+            speaker = json.optString("speaker", "GUNTHER WEST").uppercase(),
             roleLabel = json.optString("roleLabel", "BROKER // LIVE COMMS"),
             body = json.getString("body"),
             sourceBadge = engineLabel,
@@ -278,7 +278,7 @@ class FirebaseAiDmRepository : AiDmRepository {
         choice: DialogueChoice
     ): Pair<DmMessage, LedgerDelta> {
         val prompt = """
-            Player responded to Gunther Voss's briefing for ${contract.title} (Act ${contract.act}).
+            Player responded to Gunther West's briefing for ${contract.title} (Act ${contract.act}).
             Campaign Ledger: ${ledgerContext(ledger)}
             Player choice [${choice.tone}]: "${choice.label}"
             Write Gunther's blunt, in-character response and ledger stat deltas.
@@ -286,7 +286,7 @@ class FirebaseAiDmRepository : AiDmRepository {
         val json = streamJsonWithFallback(primaryReplyModel, fallbackReplyModel, prompt)
         val msg = DmMessage(
             id = "gem_rep_${System.currentTimeMillis()}",
-            speaker = json.optString("speaker", "GUNTHER VOSS").uppercase(),
+            speaker = json.optString("speaker", "GUNTHER WEST").uppercase(),
             roleLabel = "BROKER // LIVE COMMS",
             body = json.getString("body"),
             sourceBadge = engineLabel
@@ -303,7 +303,7 @@ class FirebaseAiDmRepository : AiDmRepository {
 
     override suspend fun generateDebrief(ledger: CampaignLedger, summary: MissionSummary): DmMessage {
         val prompt = """
-            Write Gunther Voss's blunt post-drop debrief.
+            Write Gunther West's blunt post-sortie debrief.
             Campaign Ledger: ${ledgerContext(ledger)}
             Outcome: Victory=${summary.victory}, PlayerEjected=${summary.playerEjected}, PlayerKIA=${summary.playerKia},
             Turns=${summary.turnsTaken}, Kills=${summary.enemiesDestroyed}, DronesIntercepted=${summary.dronesIntercepted},
@@ -315,8 +315,8 @@ class FirebaseAiDmRepository : AiDmRepository {
         val json = streamJsonWithFallback(primaryDebriefModel, fallbackDebriefModel, prompt)
         return DmMessage(
             id = "gem_deb_${System.currentTimeMillis()}",
-            speaker = json.optString("speaker", "GUNTHER VOSS").uppercase(),
-            roleLabel = json.optString("roleLabel", "BROKER // POST-DROP DEBRIEF"),
+            speaker = json.optString("speaker", "GUNTHER WEST").uppercase(),
+            roleLabel = json.optString("roleLabel", "BROKER // POST-SORTIE DEBRIEF"),
             body = json.getString("body"),
             sourceBadge = engineLabel
         )
@@ -333,7 +333,7 @@ class FirebaseAiDmRepository : AiDmRepository {
             Ledger: ${ledgerContext(ledger)}
             Contract: ${c.code} — ${c.title} for ${c.company.displayName} (${c.sector}, ${c.biome}).
             Rival Pilot: ${c.rivalCallsign} (${c.rivalName}).
-            Player methods so far this drop: ${state.methodTags.joinToString().ifBlank { "STANDARD" }}.
+            Player methods so far this sortie: ${state.methodTags.joinToString().ifBlank { "STANDARD" }}.
             Base scenario mood: ${baseBeat.title}.
             Make the rival sound human, sharp, and suspenseful—hint subtly at corporate greed or Oakhaven without spoiling Act 4 directly.
         """.trimIndent()
@@ -356,7 +356,7 @@ class FirebaseAiDmRepository : AiDmRepository {
             ),
             StorySpeakerLine(
                 speakerId = "voss",
-                speakerName = "GUNTHER VOSS",
+                speakerName = "GUNTHER WEST",
                 roleLabel = "BROKER // OPS",
                 text = json.optString("vossLine", "Stay on the triggers, ${ledger.callsign}."),
                 accentHex = 0xFFD69A3A
@@ -388,8 +388,8 @@ class FirebaseAiDmRepository : AiDmRepository {
             Ledger: ${ledgerContext(ledger)}
             Contract: ${c.code} — ${c.title} commissioned by ${c.company.displayName} (tier: ${ledger.companyTier(c.company).label}).
             Outcome: ${baseDebrief.outcomeLabel}, Methods: ${baseDebrief.methodTags.joinToString()}.
-            Lead crewmate at table: ${leadCrew?.fullName ?: "Sgt. Marcus Hale"} (${leadCrew?.callsign ?: "HALE-02"}, ${leadCrew?.personality?.shortLabel ?: "STEADY VETERAN"}).
-            Note: If Vex (cmp_kestrel) is lead crewmate, weave subtle playful warmth/attraction toward the player (${ledger.callsign}).
+            Lead crewmate at table: ${leadCrew?.fullName ?: "Sgt. John Rossi"} (${leadCrew?.callsign ?: "ROSSI-02"}, ${leadCrew?.personality?.shortLabel ?: "STEADY VETERAN"}).
+            Note: If Teague/Tig (cmp_kestrel) is lead crewmate, weave subtle playful warmth/attraction toward the player (${ledger.callsign}).
             Explain naturally how ${c.company.shortCode} reacted without mentioning numeric reputation scores.
         """.trimIndent()
         val json = streamJsonWithFallback(primaryWarRoomModel, fallbackWarRoomModel, prompt)
@@ -422,10 +422,13 @@ class LocalScriptDmRepository(
 
     override suspend fun generateBriefing(ledger: CampaignLedger, contract: Contract): DmMessage {
         val rankWord = if (ledger.reputationTitle == ReputationTitle.PILOT) "Pilot" else "Burner"
-        val debtNote = if (ledger.brokerDebt > 120_000) {
-            "Your collar's still heavy—${CatalogData.formatCredits(ledger.brokerDebt)} owed to the bay."
-        } else {
-            "Ledger's looking leaner. ${CatalogData.formatCredits(ledger.brokerDebt)} left on the books."
+        val debtNote = when {
+            ledger.brokerDebt <= 0 ->
+                "Your collar's off—zero owed to the bay. Everything you pull from here on is yours."
+            ledger.brokerDebt > 120_000 ->
+                "Your collar's still heavy—${CatalogData.formatCredits(ledger.brokerDebt)} owed to the bay."
+            else ->
+                "Ledger's looking leaner. ${CatalogData.formatCredits(ledger.brokerDebt)} left on the books."
         }
         val originFlavor = when (ledger.origin) {
             Origin.LEASE_BOUND -> "Corporate paperwork fades out here. Do the job clean and you buy another yard of leash."
@@ -434,12 +437,12 @@ class LocalScriptDmRepository(
         }
         val actBody = when (contract.act) {
             1 -> "$rankWord, eyes on the board. Sector 04 viaduct is choked with rival Burners and infantry drone teams buried in the east ruins. $originFlavor $debtNote"
-            2 -> "Passable work last drop, $rankWord. Relay Bench is messy—two ruined apartment slabs running tethered drones under Artillery overwatch. Helios and K-Trust are already choking independent fuel lines, and Bay 2 has maybe two weeks of runway left. Bring that relay drive home intact."
+            2 -> "Passable work last sortie, $rankWord. Relay Bench is messy—two ruined apartment slabs running tethered drones under Artillery overwatch. Helios and K-Trust are already choking independent fuel lines, and Bay 2 has maybe two weeks of runway left. Bring that relay drive home intact."
             3 -> "$rankWord. Vault 07 is mech-scale concrete. Wide enough for heavy frames, tight enough to punish sloppiness. I'm laying the real ledger on the War Room table once you're back—for now, keep the corporate hunters off the turbine floor."
             else -> "I'll say this once, $rankWord. Core 00 is coming apart and Helios is trying to starve every independent stable off the Rim before the fault slips. If that stabilizer cracks, the Sinks swallow Oakhaven Rim—forty thousand people. I'm burning my last clean transponder to hold your extraction lane open. Don't waste it."
         }
         val choices = buildList {
-            add(DialogueChoice("brief_ack", if (contract.act == 4) "Understood. I'm dropping." else "Copy, Gunther. Send target plates.", "PROFESSIONAL"))
+            add(DialogueChoice("brief_ack", if (contract.act == 4) "Understood. I'm moving out." else "Copy, Gunther. Send target plates.", "PROFESSIONAL"))
             add(
                 DialogueChoice(
                     "brief_origin_${ledger.origin.name}",
@@ -473,7 +476,7 @@ class LocalScriptDmRepository(
         }
         return DmMessage(
             id = "dm_brief_${contract.id}_${ledger.dropsCompleted}",
-            speaker = "GUNTHER VOSS",
+            speaker = "GUNTHER WEST",
             roleLabel = "BROKER // OPS CHANNEL",
             body = actBody,
             sourceBadge = engineLabel,
@@ -490,7 +493,7 @@ class LocalScriptDmRepository(
         return when {
             choice.id == "brief_ack" -> DmMessage(
                 id = "dm_rep_${System.currentTimeMillis()}",
-                speaker = "GUNTHER VOSS",
+                speaker = "GUNTHER WEST",
                 roleLabel = "BROKER // OPS CHANNEL",
                 body = if (contract.act == 4) {
                     "Good. Someone here understands arithmetic. Core 00 firing zones uploaded. Crack those cooling vents and keep your head down."
@@ -502,7 +505,7 @@ class LocalScriptDmRepository(
 
             choice.id.startsWith("brief_origin_") -> DmMessage(
                 id = "dm_rep_${System.currentTimeMillis()}",
-                speaker = "GUNTHER VOSS",
+                speaker = "GUNTHER WEST",
                 roleLabel = "BROKER // OPS CHANNEL",
                 body = when (ledger.origin) {
                     Origin.LEASE_BOUND -> "Clever little negotiator. Bring every frame home upright and I'll strike 6,000 off the principal—don't make me regret the generosity."
@@ -519,7 +522,7 @@ class LocalScriptDmRepository(
 
             choice.id == "brief_press" -> DmMessage(
                 id = "dm_rep_${System.currentTimeMillis()}",
-                speaker = "GUNTHER VOSS",
+                speaker = "GUNTHER WEST",
                 roleLabel = "BROKER // ENCRYPTED",
                 body = if (contract.act == 4) {
                     "Ninety seconds once the shields fall, maybe two minutes if Priya cools the dish. I'm not pulling the lift until you're on the deck—just don't make it slow."
@@ -531,7 +534,7 @@ class LocalScriptDmRepository(
 
             else -> DmMessage(
                 id = "dm_rep_${System.currentTimeMillis()}",
-                speaker = "GUNTHER VOSS",
+                speaker = "GUNTHER WEST",
                 roleLabel = "BROKER // OPS CHANNEL",
                 body = "Careful with the ego, Pilot—though I admit they listen when you talk. Extraction beacon's standing by on my board.",
                 sourceBadge = engineLabel
@@ -551,13 +554,13 @@ class LocalScriptDmRepository(
                 }
                 "Seal lock is solid green. Forty thousand people on the Rim get another morning, and my last reserve transponder is fried to slag. $defiant Now the real bill hits the War Room table—decide where Bay 2 goes from here."
             }
-            summary.victory -> "Job done. ${summary.enemiesDestroyed} frames dropped, ${summary.dronesIntercepted} drones chewed out of the sky. Net haul: ${CatalogData.formatCredits(summary.netCredits)} after cuts and bay repairs."
+            summary.victory -> "Job done. ${summary.enemiesDestroyed} frames downed, ${summary.dronesIntercepted} drones chewed out of the sky. Net haul: ${CatalogData.formatCredits(summary.netCredits)} after cuts and bay repairs."
             else -> "Sloppy withdrawal. We hauled the wreck back into Bay 2. Patch the plate, pay the techs, and don't repeat it."
         }
         return DmMessage(
             id = "dm_debrief_${System.currentTimeMillis()}",
-            speaker = "GUNTHER VOSS",
-            roleLabel = "BROKER // POST-DROP DEBRIEF",
+            speaker = "GUNTHER WEST",
+            roleLabel = "BROKER // POST-SORTIE DEBRIEF",
             body = body,
             sourceBadge = engineLabel
         )

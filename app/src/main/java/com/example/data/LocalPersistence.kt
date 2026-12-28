@@ -51,8 +51,29 @@ import com.example.domain.TelegraphedZone
 import com.example.domain.TradeTapeEntry
 import com.example.domain.UnitTeam
 import com.example.domain.Vec2
+import com.example.audio.SfxEvent
+import com.example.domain.ActiveSortiePhase
+import com.example.domain.ActiveSortieSnapshot
+import com.example.domain.AttitudeReaction
+import com.example.domain.AutonomousWingmanCallout
+import com.example.domain.BossSubsystemState
+import com.example.domain.CameraAngle
+import com.example.domain.CommsChannelMode
+import com.example.domain.InvoiceLine
+import com.example.domain.ReactionSentiment
+import com.example.domain.SortieStoryState
+import com.example.domain.StoryBeat
+import com.example.domain.StoryBeatKind
+import com.example.domain.StoryChoice
+import com.example.domain.StorySpeakerLine
+import com.example.domain.WarRoomDebriefState
 import com.example.domain.WarRoomLogEntry
+import com.example.ui.components.StoryStillKey
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -135,29 +156,31 @@ data class SaveSlotSummary(
     val credits: Int,
     val avatar: PlayerAvatar,
     val permadied: Boolean,
-    val updatedAtMs: Long
+    val updatedAtMs: Long,
+    val activeSortieCode: String? = null
 )
 
 class LocalPersistenceRepository(private val dao: FaultlineDao) {
+    private val writeMutex = Mutex()
     val replaysFlow: Flow<List<ReplayEntity>> = dao.observeReplays()
 
-    suspend fun loadCampaign(): CampaignLedger? {
+    suspend fun loadCampaign(): CampaignLedger? = withContext(Dispatchers.IO) {
         val slots = dao.listSaveSlots()
-        val latest = slots.firstOrNull() ?: return null
-        return runCatching {
+        val latest = slots.firstOrNull() ?: return@withContext null
+        runCatching {
             val decoded = CampaignJson.decode(latest.json)
             if (latest.slotId == "ACTIVE_HANGAR_SAVE") decoded.copy(saveSlotId = "SLOT_1") else decoded
         }.getOrNull()
     }
 
-    suspend fun loadSlot(slotId: String): CampaignLedger? {
+    suspend fun loadSlot(slotId: String): CampaignLedger? = withContext(Dispatchers.IO) {
         val entity = dao.loadSlot(slotId)
             ?: (if (slotId == "SLOT_1") dao.loadSlot("ACTIVE_HANGAR_SAVE") else null)
-            ?: return null
-        return runCatching { CampaignJson.decode(entity.json).copy(saveSlotId = slotId) }.getOrNull()
+            ?: return@withContext null
+        runCatching { CampaignJson.decode(entity.json).copy(saveSlotId = slotId) }.getOrNull()
     }
 
-    suspend fun listSaveSummaries(): List<SaveSlotSummary> {
+    suspend fun listSaveSummaries(): List<SaveSlotSummary> = withContext(Dispatchers.IO) {
         val entities = dao.listSaveSlots()
         val bySlot = mutableMapOf<String, SaveSlotSummary>()
         entities.forEach { entity ->
@@ -174,33 +197,48 @@ class LocalPersistenceRepository(private val dao: FaultlineDao) {
                 credits = decoded.credits,
                 avatar = decoded.appearance.avatar,
                 permadied = decoded.permadied,
-                updatedAtMs = entity.updatedAt
+                updatedAtMs = entity.updatedAt,
+                activeSortieCode = if (decoded.permadied) null else decoded.activeSortie?.contractCode
             )
         }
-        return bySlot.values.sortedByDescending { it.updatedAtMs }
+        bySlot.values.sortedByDescending { it.updatedAtMs }
     }
 
-    /** Spaced Hangar-only auto-save into active campaign slot (never called mid-mission). */
+    /** Serialized, IO-dispatched campaign save (Hangar or spaced sortie checkpoint). */
     suspend fun saveHangarCampaign(ledger: CampaignLedger) {
-        val now = System.currentTimeMillis()
-        val slot = ledger.saveSlotId.ifBlank { "SLOT_1" }
-        dao.saveCampaign(
-            CampaignEntity(
-                slotId = slot,
-                json = CampaignJson.encode(ledger.copy(saveSlotId = slot, lastSavedMs = now)),
-                updatedAt = now
-            )
-        )
+        withContext(Dispatchers.IO) {
+            writeMutex.withLock {
+                val now = ledger.lastSavedAtMs.takeIf { it > 0L } ?: System.currentTimeMillis()
+                val slot = ledger.saveSlotId.ifBlank { "SLOT_1" }
+                val stamped = ledger.copy(
+                    saveSlotId = slot,
+                    lastSavedMs = now,
+                    lastSavedAtMs = now,
+                    lastSaveLabel = ledger.lastSaveLabel.ifBlank { "HANGAR" }
+                )
+                dao.saveCampaign(
+                    CampaignEntity(
+                        slotId = slot,
+                        json = CampaignJson.encode(stamped),
+                        updatedAt = now
+                    )
+                )
+            }
+        }
     }
 
     suspend fun deleteSlot(slotId: String) {
-        dao.deleteSlot(slotId)
-        if (slotId == "SLOT_1") dao.deleteSlot("ACTIVE_HANGAR_SAVE")
+        withContext(Dispatchers.IO) {
+            writeMutex.withLock {
+                dao.deleteSlot(slotId)
+                if (slotId == "SLOT_1") dao.deleteSlot("ACTIVE_HANGAR_SAVE")
+            }
+        }
     }
 
-    suspend fun loadSettings(): GameSettings {
-        val entity = dao.loadSlot("GLOBAL_SETTINGS") ?: return GameSettings()
-        return runCatching {
+    suspend fun loadSettings(): GameSettings = withContext(Dispatchers.IO) {
+        val entity = dao.loadSlot("GLOBAL_SETTINGS") ?: return@withContext GameSettings()
+        runCatching {
             val j = JSONObject(entity.json)
             GameSettings(
                 difficulty = runCatching { DifficultyLevel.valueOf(j.optString("diff")) }.getOrDefault(DifficultyLevel.STANDARD),
@@ -212,16 +250,22 @@ class LocalPersistenceRepository(private val dao: FaultlineDao) {
     }
 
     suspend fun saveSettings(settings: GameSettings) {
-        val json = JSONObject().apply {
-            put("diff", settings.difficulty.name)
-            put("muted", settings.musicMuted)
-            put("sfx", settings.sfxEnabled)
-            put("ai", settings.autoAiComms)
-        }.toString()
-        dao.saveCampaign(CampaignEntity("GLOBAL_SETTINGS", json, System.currentTimeMillis()))
+        withContext(Dispatchers.IO) {
+            writeMutex.withLock {
+                val json = JSONObject().apply {
+                    put("diff", settings.difficulty.name)
+                    put("muted", settings.musicMuted)
+                    put("sfx", settings.sfxEnabled)
+                    put("ai", settings.autoAiComms)
+                }.toString()
+                dao.saveCampaign(CampaignEntity("GLOBAL_SETTINGS", json, System.currentTimeMillis()))
+            }
+        }
     }
 
-    suspend fun wipeCampaign() = dao.clearCampaign()
+    suspend fun wipeCampaign() = withContext(Dispatchers.IO) {
+        writeMutex.withLock { dao.clearCampaign() }
+    }
 
     suspend fun saveReplay(replay: MissionReplay) {
         dao.saveReplay(
@@ -386,12 +430,17 @@ object CampaignJson {
         put("ending", l.endingChosen?.name ?: "")
         put("permadied", l.permadied)
         put("lastSavedMs", l.lastSavedMs)
+        put("lastSavedAtMs", l.lastSavedAtMs.takeIf { it > 0L } ?: l.lastSavedMs)
+        put("lastSaveLabel", l.lastSaveLabel)
         put("romScores", JSONObject().apply {
             l.romanceScores.forEach { (k, v) -> put(k, v) }
         })
         put("activeRom", l.activeRomanceId ?: "")
         put("romStills", JSONArray(l.unlockedRomanceStillIds.toList()))
         put("flags", JSONArray(l.storyFlags.toList()))
+        l.activeSortie?.let { snap ->
+            put("activeSortie", encodeActiveSortie(snap))
+        }
     }.toString()
 
     fun decode(raw: String): CampaignLedger {
@@ -442,10 +491,23 @@ object CampaignJson {
             val c = rosterArr.getJSONObject(it)
             val id = c.getString("id")
             val template = CatalogData.INITIAL_COMPANIONS.firstOrNull { t -> t.id == id }
+            val isRookie = c.optBoolean("rookie", false)
+            val savedCallsign = c.getString("callsign")
+            val savedFullName = c.getString("fullName")
+            val savedBio = c.optString("bio", template?.bio ?: "")
+            val hasLegacyIdentity = !isRookie && template != null && (
+                savedCallsign == "HALE-02" || savedCallsign == "VEX-09" ||
+                    savedFullName.contains("Hale", ignoreCase = true) ||
+                    savedFullName.contains("Marcus", ignoreCase = true) ||
+                    savedFullName.contains("Vex", ignoreCase = true) ||
+                    savedFullName.contains("Talia", ignoreCase = true) ||
+                    savedFullName.contains("Kora", ignoreCase = true) ||
+                    savedBio.contains("Marcus Hale", ignoreCase = true)
+                )
             Companion(
                 id = id,
-                callsign = c.getString("callsign"),
-                fullName = c.getString("fullName"),
+                callsign = if (hasLegacyIdentity && template != null) template.callsign else savedCallsign,
+                fullName = if (hasLegacyIdentity && template != null) template.fullName else savedFullName,
                 mechClass = runCatching { MechClass.valueOf(c.getString("cls")) }.getOrDefault(MechClass.ASSAULT),
                 payoutCutPct = c.optInt("cut", 17),
                 respectScore = c.optInt("respect", template?.respectScore ?: 40),
@@ -457,8 +519,8 @@ object CampaignJson {
                 alive = c.optBoolean("alive", true),
                 recruited = c.optBoolean("rec", true),
                 hireCost = c.optInt("hire", 0),
-                isRookieReplacement = c.optBoolean("rookie", false),
-                bio = c.optString("bio", template?.bio ?: ""),
+                isRookieReplacement = isRookie,
+                bio = if (hasLegacyIdentity && template != null) template.bio else savedBio,
                 personality = runCatching { CompanionPersonality.valueOf(c.optString("pers")) }
                     .getOrDefault(template?.personality ?: CompanionPersonality.STEADY_VETERAN),
                 startingChemistry = c.optString("chem", template?.startingChemistry ?: ""),
@@ -559,7 +621,12 @@ object CampaignJson {
             romanceScores = romScores,
             activeRomanceId = activeRom,
             unlockedRomanceStillIds = romStills,
-            storyFlags = storyFlags
+            storyFlags = storyFlags,
+            activeSortie = j.optJSONObject("activeSortie")?.let { obj ->
+                runCatching { decodeActiveSortie(obj) }.getOrNull()
+            },
+            lastSavedAtMs = j.optLong("lastSavedAtMs", j.optLong("lastSavedMs", 0L)),
+            lastSaveLabel = j.optString("lastSaveLabel", "HANGAR").ifBlank { "HANGAR" }
         )
     }
 
@@ -716,6 +783,442 @@ object CampaignJson {
             playerInventory = inv,
             encryptPlayerTrades = j.optBoolean("encryptPlayer", false)
         )
+    }
+
+    private fun encodeActiveSortie(snap: ActiveSortieSnapshot): JSONObject = JSONObject().apply {
+        put("cid", snap.contractId)
+        put("code", snap.contractCode)
+        put("ph", snap.phase.name)
+        put("ts", snap.savedAtMs)
+        put("lbl", snap.checkpointLabel)
+        put("st", encodeSortieStoryState(snap.storyState))
+        snap.warRoomDebrief?.let { put("wr", encodeWarRoomDebrief(it)) }
+    }
+
+    private fun decodeActiveSortie(j: JSONObject): ActiveSortieSnapshot? {
+        val contractId = j.optString("cid", "")
+        val contract = CatalogData.CONTRACTS.firstOrNull { it.id == contractId } ?: return null
+        val stObj = j.optJSONObject("st") ?: return null
+        val story = decodeSortieStoryState(stObj, contract)
+        val phase = runCatching { ActiveSortiePhase.valueOf(j.optString("ph")) }
+            .getOrDefault(if (story.finished) ActiveSortiePhase.FINISHED else ActiveSortiePhase.SORTIE)
+        val wr = j.optJSONObject("wr")?.let { decodeWarRoomDebrief(it, contract) }
+        return ActiveSortieSnapshot(
+            contractId = contract.id,
+            contractCode = j.optString("code", contract.code).ifBlank { contract.code },
+            phase = if (phase == ActiveSortiePhase.WAR_ROOM && wr == null) ActiveSortiePhase.FINISHED else phase,
+            storyState = story,
+            warRoomDebrief = wr,
+            savedAtMs = j.optLong("ts", 0L),
+            checkpointLabel = j.optString("lbl", "${contract.code} · CHECKPOINT")
+        )
+    }
+
+    private fun encodeSpeakerLine(l: StorySpeakerLine): JSONObject = JSONObject().apply {
+        put("id", l.speakerId)
+        put("nm", l.speakerName)
+        put("rl", l.roleLabel)
+        put("tx", l.text)
+        put("ac", l.accentHex)
+        put("en", l.isEnemy)
+    }
+
+    private fun decodeSpeakerLine(j: JSONObject): StorySpeakerLine = StorySpeakerLine(
+        speakerId = j.optString("id", ""),
+        speakerName = j.optString("nm", ""),
+        roleLabel = j.optString("rl", ""),
+        text = j.optString("tx", ""),
+        accentHex = j.optLong("ac", 0xFFD69A3A),
+        isEnemy = j.optBoolean("en", false)
+    )
+
+    private fun encodeReaction(r: AttitudeReaction): JSONObject = JSONObject().apply {
+        put("cid", r.companionId)
+        put("cs", r.callsign)
+        put("d", r.delta)
+        put("s", r.sentiment.name)
+        put("src", r.sourceLabel)
+        put("hk", r.isCaughtHacker)
+    }
+
+    private fun decodeReaction(j: JSONObject): AttitudeReaction = AttitudeReaction(
+        companionId = j.optString("cid", ""),
+        callsign = j.optString("cs", ""),
+        delta = j.optInt("d", 0),
+        sentiment = runCatching { ReactionSentiment.valueOf(j.optString("s")) }.getOrDefault(ReactionSentiment.APPROVES),
+        sourceLabel = j.optString("src", ""),
+        isCaughtHacker = j.optBoolean("hk", false)
+    )
+
+    private fun encodeWingmanCallout(w: AutonomousWingmanCallout): JSONObject = JSONObject().apply {
+        put("cid", w.companionId)
+        put("cs", w.callsign)
+        put("pt", w.personalityTag)
+        put("t", w.actionTitle)
+        put("d", w.actionDetail)
+        put("hd", w.hullDelta)
+        put("ep", w.enemyPressureDelta)
+        w.bonusMethodTag?.let { put("bm", it) }
+        put("df", w.isDefiant)
+        put("ac", w.accentHex)
+    }
+
+    private fun decodeWingmanCallout(j: JSONObject): AutonomousWingmanCallout = AutonomousWingmanCallout(
+        companionId = j.optString("cid", ""),
+        callsign = j.optString("cs", ""),
+        personalityTag = j.optString("pt", ""),
+        actionTitle = j.optString("t", ""),
+        actionDetail = j.optString("d", ""),
+        hullDelta = j.optInt("hd", 0),
+        enemyPressureDelta = j.optInt("ep", 0),
+        bonusMethodTag = j.optString("bm", "").ifBlank { null },
+        isDefiant = j.optBoolean("df", false),
+        accentHex = j.optLong("ac", 0xFF7DA36B)
+    )
+
+    private fun encodeStoryChoice(c: StoryChoice): JSONObject = JSONObject().apply {
+        put("id", c.id)
+        put("lb", c.label)
+        put("sb", c.subtext)
+        put("ab", c.actionBadge)
+        put("sfx", c.sfx.name)
+        c.stillOverride?.let { put("so", it.name) }
+        put("hd", c.hullDelta)
+        put("ht", c.heatDelta)
+        put("ad", c.ammoDelta)
+        put("ep", c.enemyProgressDelta)
+        c.bossNodeToCrack?.let { put("bn", it) }
+        put("mt", JSONArray(c.methodTags))
+        c.replySpeakerId?.let { put("rsi", it) }
+        c.replySpeakerName?.let { put("rsn", it) }
+        c.replyRole?.let { put("rr", it) }
+        put("rt", c.replyText)
+        put("ra", c.replyAccentHex)
+        put("no", c.narrativeOutcome)
+        c.targetCompanionId?.let { put("tc", it) }
+        put("cr", c.companionRespectDelta)
+        put("vt", c.vossTrustDelta)
+        put("vs", c.vossSuspicionDelta)
+        put("ps", c.pilotScoreDelta)
+        put("ej", c.triggersEject)
+        c.commsModeOverride?.let { put("cm", it.name) }
+        put("pw", JSONArray(c.privateWithIds.toList()))
+        put("sf", JSONArray(c.setsFlags.toList()))
+        put("rf", JSONArray(c.requiresFlags.toList()))
+        put("ff", JSONArray(c.forbiddenFlags.toList()))
+    }
+
+    private fun decodeStoryChoice(j: JSONObject): StoryChoice = StoryChoice(
+        id = j.optString("id", ""),
+        label = j.optString("lb", ""),
+        subtext = j.optString("sb", ""),
+        actionBadge = j.optString("ab", "ACT"),
+        sfx = runCatching { SfxEvent.valueOf(j.optString("sfx")) }.getOrDefault(SfxEvent.UI_CLICK),
+        stillOverride = j.optString("so", "").ifBlank { null }?.let { runCatching { StoryStillKey.valueOf(it) }.getOrNull() },
+        hullDelta = j.optInt("hd", 0),
+        heatDelta = j.optInt("ht", 0),
+        ammoDelta = j.optInt("ad", 0),
+        enemyProgressDelta = j.optInt("ep", 0),
+        bossNodeToCrack = j.optString("bn", "").ifBlank { null },
+        methodTags = j.optJSONArray("mt").toStringList(),
+        replySpeakerId = j.optString("rsi", "").ifBlank { null },
+        replySpeakerName = j.optString("rsn", "").ifBlank { null },
+        replyRole = j.optString("rr", "").ifBlank { null },
+        replyText = j.optString("rt", ""),
+        replyAccentHex = j.optLong("ra", 0xFFD69A3A),
+        narrativeOutcome = j.optString("no", ""),
+        targetCompanionId = j.optString("tc", "").ifBlank { null },
+        companionRespectDelta = j.optInt("cr", 0),
+        vossTrustDelta = j.optInt("vt", 0),
+        vossSuspicionDelta = j.optInt("vs", 0),
+        pilotScoreDelta = j.optInt("ps", 0),
+        triggersEject = j.optBoolean("ej", false),
+        commsModeOverride = j.optString("cm", "").ifBlank { null }?.let { runCatching { CommsChannelMode.valueOf(it) }.getOrNull() },
+        privateWithIds = j.optJSONArray("pw").toStringList().toSet(),
+        setsFlags = j.optJSONArray("sf").toStringList().toSet(),
+        requiresFlags = j.optJSONArray("rf").toStringList().toSet(),
+        forbiddenFlags = j.optJSONArray("ff").toStringList().toSet()
+    )
+
+    private fun encodeStoryBeat(b: StoryBeat): JSONObject = JSONObject().apply {
+        put("id", b.id)
+        put("bi", b.beatIndex)
+        put("tb", b.totalBeats)
+        put("k", b.kind.name)
+        put("t", b.title)
+        put("lb", b.locationBanner)
+        put("sk", b.stillKey.name)
+        put("n", b.narration)
+        put("dl", JSONArray().apply { b.dialogueLines.forEach { put(encodeSpeakerLine(it)) } })
+        put("wa", JSONArray().apply { b.wingmanActions.forEach { put(encodeWingmanCallout(it)) } })
+        put("ch", JSONArray().apply { b.choices.forEach { put(encodeStoryChoice(it)) } })
+        put("sb", b.sourceBadge)
+        put("ca", b.cameraAngle.name)
+        b.withWingmanCallsign?.let { put("ww", it) }
+        put("cm", b.commsMode.name)
+        put("pi", JSONArray(b.patchedInIds.toList()))
+        put("pw", JSONArray(b.privateWithIds.toList()))
+    }
+
+    private fun decodeStoryBeat(j: JSONObject): StoryBeat {
+        val dlArr = j.optJSONArray("dl") ?: JSONArray()
+        val waArr = j.optJSONArray("wa") ?: JSONArray()
+        val chArr = j.optJSONArray("ch") ?: JSONArray()
+        return StoryBeat(
+            id = j.optString("id", "beat"),
+            beatIndex = j.optInt("bi", 0),
+            totalBeats = j.optInt("tb", 1),
+            kind = runCatching { StoryBeatKind.valueOf(j.optString("k")) }.getOrDefault(StoryBeatKind.CONTACT),
+            title = j.optString("t", ""),
+            locationBanner = j.optString("lb", ""),
+            stillKey = runCatching { StoryStillKey.valueOf(j.optString("sk")) }.getOrDefault(StoryStillKey.ENV_ACT1_FRONT),
+            narration = j.optString("n", ""),
+            dialogueLines = (0 until dlArr.length()).mapNotNull { dlArr.optJSONObject(it)?.let(::decodeSpeakerLine) },
+            wingmanActions = (0 until waArr.length()).mapNotNull { waArr.optJSONObject(it)?.let(::decodeWingmanCallout) },
+            choices = (0 until chArr.length()).mapNotNull { chArr.optJSONObject(it)?.let(::decodeStoryChoice) },
+            sourceBadge = j.optString("sb", "TACTICAL LOG"),
+            cameraAngle = runCatching { CameraAngle.valueOf(j.optString("ca")) }.getOrDefault(CameraAngle.WIDE_APPROACH),
+            withWingmanCallsign = j.optString("ww", "").ifBlank { null },
+            commsMode = runCatching { CommsChannelMode.valueOf(j.optString("cm")) }.getOrDefault(CommsChannelMode.VID_FEED),
+            patchedInIds = j.optJSONArray("pi").toStringList().toSet(),
+            privateWithIds = j.optJSONArray("pw").toStringList().toSet()
+        )
+    }
+
+    private fun encodeSortieStoryState(s: SortieStoryState): JSONObject = JSONObject().apply {
+        put("bi", s.beatIndex)
+        put("tb", s.totalBeats)
+        put("cb", encodeStoryBeat(s.currentBeat))
+        put("h", s.hull)
+        put("mh", s.maxHull)
+        put("ht", s.heat)
+        put("hc", s.heatCap)
+        put("am", s.ammo)
+        put("ma", s.maxAmmo)
+        put("ep", s.enemyProgress)
+        put("ed", s.enemiesDown)
+        put("di", s.dronesIntercepted)
+        put("mt", JSONArray(s.methodTags))
+        put("ub", JSONArray(s.usedBeatIdsThisDrop.toList()))
+        put("pf", JSONArray(s.pendingStoryFlags.toList()))
+        put("au", s.isAuthoredScript)
+        put("bs", JSONArray().apply {
+            s.bossSubsystems.forEach { b ->
+                put(JSONObject().apply {
+                    put("c", b.code)
+                    put("n", b.name)
+                    put("i", b.intact)
+                    put("h", b.hint)
+                })
+            }
+        })
+        put("cd", JSONObject().apply { s.pendingCompanionDeltas.forEach { (k, v) -> put(k, v) } })
+        put("td", s.trustDeltaAcc)
+        put("sd", s.suspicionDeltaAcc)
+        put("pd", s.pilotScoreDeltaAcc)
+        put("df", JSONArray(s.defiantCallsigns))
+        put("rt", JSONArray(s.retreatedCallsigns))
+        put("cr", s.crisisEscalationTriggered)
+        s.lastResolutionLine?.let { put("lr", it) }
+        s.lastResolutionSpeaker?.let { put("ls", encodeSpeakerLine(it)) }
+        put("fn", s.finished)
+        put("vc", s.victory)
+        put("ej", s.playerEjected)
+        put("ka", s.playerKia)
+        s.clueDiscovered?.let { c ->
+            put("cl", JSONObject().apply {
+                put("id", c.id)
+                put("t", c.title)
+                put("s", c.summary)
+                put("a", c.actDiscovered)
+            })
+        }
+        put("rr", JSONArray().apply { s.recentReactions.forEach { put(encodeReaction(it)) } })
+        s.hackAlertLine?.let { put("ha", encodeSpeakerLine(it)) }
+        s.wingmanChangedNotice?.let { put("wn", it) }
+        put("sqk", JSONObject().apply {
+            s.recentSquadActionKeys.forEach { (k, v) -> put(k, JSONArray(v)) }
+        })
+        s.lastChoiceId?.let { put("lci", it) }
+        s.lastChoiceBadge?.let { put("lcb", it) }
+        put("lcm", JSONArray(s.lastChoiceMethods))
+        put("lch", s.lastChoiceHeatDelta)
+    }
+
+    private fun decodeSortieStoryState(j: JSONObject, contract: com.example.domain.Contract): SortieStoryState {
+        val bsArr = j.optJSONArray("bs") ?: JSONArray()
+        val subs = (0 until bsArr.length()).mapNotNull { i ->
+            val o = bsArr.optJSONObject(i) ?: return@mapNotNull null
+            BossSubsystemState(
+                code = o.optString("c", ""),
+                name = o.optString("n", ""),
+                intact = o.optBoolean("i", true),
+                hint = o.optString("h", "")
+            )
+        }
+        val cdObj = j.optJSONObject("cd")
+        val compDeltas = mutableMapOf<String, Int>()
+        cdObj?.keys()?.forEach { k -> compDeltas[k] = cdObj.optInt(k, 0) }
+        val sqkObj = j.optJSONObject("sqk")
+        val squadKeys = mutableMapOf<String, List<String>>()
+        sqkObj?.keys()?.forEach { k -> squadKeys[k] = sqkObj.optJSONArray(k).toStringList() }
+        val rrArr = j.optJSONArray("rr") ?: JSONArray()
+        val reactions = (0 until rrArr.length()).mapNotNull { rrArr.optJSONObject(it)?.let(::decodeReaction) }
+        val clueObj = j.optJSONObject("cl")
+        val clue = clueObj?.let {
+            ClueRecord(it.optString("id", ""), it.optString("t", ""), it.optString("s", ""), it.optInt("a", 1))
+        }
+        return SortieStoryState(
+            contract = contract,
+            beatIndex = j.optInt("bi", 0),
+            totalBeats = j.optInt("tb", 1),
+            currentBeat = decodeStoryBeat(j.getJSONObject("cb")),
+            hull = j.optInt("h", 100),
+            maxHull = j.optInt("mh", 100),
+            heat = j.optInt("ht", 0),
+            heatCap = j.optInt("hc", 100),
+            ammo = j.optInt("am", 10),
+            maxAmmo = j.optInt("ma", 10),
+            enemyProgress = j.optInt("ep", 0),
+            enemiesDown = j.optInt("ed", 0),
+            dronesIntercepted = j.optInt("di", 0),
+            methodTags = j.optJSONArray("mt").toStringList(),
+            usedBeatIdsThisDrop = j.optJSONArray("ub").toStringList().toSet(),
+            pendingStoryFlags = j.optJSONArray("pf").toStringList().toSet(),
+            isAuthoredScript = j.optBoolean("au", false),
+            bossSubsystems = subs,
+            pendingCompanionDeltas = compDeltas,
+            trustDeltaAcc = j.optInt("td", 0),
+            suspicionDeltaAcc = j.optInt("sd", 0),
+            pilotScoreDeltaAcc = j.optInt("pd", 0),
+            defiantCallsigns = j.optJSONArray("df").toStringList(),
+            retreatedCallsigns = j.optJSONArray("rt").toStringList(),
+            crisisEscalationTriggered = j.optBoolean("cr", false),
+            lastResolutionLine = j.optString("lr", "").ifBlank { null },
+            lastResolutionSpeaker = j.optJSONObject("ls")?.let(::decodeSpeakerLine),
+            finished = j.optBoolean("fn", false),
+            victory = j.optBoolean("vc", false),
+            playerEjected = j.optBoolean("ej", false),
+            playerKia = j.optBoolean("ka", false),
+            clueDiscovered = clue,
+            actionFlash = 0,
+            isAiEnriching = false,
+            recentReactions = reactions,
+            hackAlertLine = j.optJSONObject("ha")?.let(::decodeSpeakerLine),
+            wingmanChangedNotice = j.optString("wn", "").ifBlank { null },
+            recentSquadActionKeys = squadKeys,
+            lastChoiceId = j.optString("lci", "").ifBlank { null },
+            lastChoiceBadge = j.optString("lcb", "").ifBlank { null },
+            lastChoiceMethods = j.optJSONArray("lcm").toStringList(),
+            lastChoiceHeatDelta = j.optInt("lch", 0)
+        )
+    }
+
+    private fun encodeWarRoomDebrief(w: WarRoomDebriefState): JSONObject = JSONObject().apply {
+        put("ol", w.outcomeLabel)
+        put("vc", w.victory)
+        put("ej", w.playerEjected)
+        put("ka", w.playerKia)
+        put("mt", JSONArray(w.methodTags))
+        put("ch", w.companyReactionHeadline)
+        put("cb", w.companyReactionBody)
+        put("cd", w.companyDelta)
+        put("inv", JSONArray().apply {
+            w.invoiceLines.forEach { ln ->
+                put(JSONObject().apply {
+                    put("l", ln.label)
+                    put("a", ln.amount)
+                    put("ac", ln.isAccent)
+                })
+            }
+        })
+        put("nc", w.netCredits)
+        put("dc", w.debtChange)
+        put("ps", w.pilotScoreDelta)
+        put("td", w.trustDelta)
+        put("sd", w.suspicionDelta)
+        put("cmd", JSONObject().apply { w.companionDeltas.forEach { (k, v) -> put(k, v) } })
+        put("pf", JSONArray(w.pendingStoryFlags.toList()))
+        put("tl", JSONArray().apply { w.tableDialogue.forEach { put(encodeSpeakerLine(it)) } })
+        put("cc", JSONArray().apply { w.closingChoices.forEach { put(encodeStoryChoice(it)) } })
+        w.closingReply?.let { put("cr", encodeSpeakerLine(it)) }
+        put("cs", w.closingSubmitted)
+        w.clueDiscovered?.let { c ->
+            put("cl", JSONObject().apply {
+                put("id", c.id)
+                put("t", c.title)
+                put("s", c.summary)
+                put("a", c.actDiscovered)
+            })
+        }
+        put("ed", w.enemiesDown)
+        put("di", w.dronesIntercepted)
+        put("ce", w.crisisEscalationTriggered)
+        put("df", JSONArray(w.defiantCallsigns))
+        put("rt", JSONArray(w.retreatedCallsigns))
+        put("sb", w.sourceBadge)
+        put("rr", JSONArray().apply { w.recentReactions.forEach { put(encodeReaction(it)) } })
+        w.wingmanId?.let { put("wi", it) }
+        put("ta", JSONArray(w.tableAttendeeIds.toList()))
+        w.hackAlertLine?.let { put("ha", encodeSpeakerLine(it)) }
+    }
+
+    private fun decodeWarRoomDebrief(j: JSONObject, contract: com.example.domain.Contract): WarRoomDebriefState {
+        val invArr = j.optJSONArray("inv") ?: JSONArray()
+        val invoices = (0 until invArr.length()).mapNotNull { i ->
+            val o = invArr.optJSONObject(i) ?: return@mapNotNull null
+            InvoiceLine(o.optString("l", ""), o.optInt("a", 0), o.optBoolean("ac", false))
+        }
+        val cmdObj = j.optJSONObject("cmd")
+        val compDeltas = mutableMapOf<String, Int>()
+        cmdObj?.keys()?.forEach { k -> compDeltas[k] = cmdObj.optInt(k, 0) }
+        val tlArr = j.optJSONArray("tl") ?: JSONArray()
+        val ccArr = j.optJSONArray("cc") ?: JSONArray()
+        val rrArr = j.optJSONArray("rr") ?: JSONArray()
+        val clueObj = j.optJSONObject("cl")
+        val clue = clueObj?.let {
+            ClueRecord(it.optString("id", ""), it.optString("t", ""), it.optString("s", ""), it.optInt("a", 1))
+        }
+        return WarRoomDebriefState(
+            contract = contract,
+            outcomeLabel = j.optString("ol", "VICTORY"),
+            victory = j.optBoolean("vc", true),
+            playerEjected = j.optBoolean("ej", false),
+            playerKia = j.optBoolean("ka", false),
+            methodTags = j.optJSONArray("mt").toStringList(),
+            companyReactionHeadline = j.optString("ch", ""),
+            companyReactionBody = j.optString("cb", ""),
+            companyDelta = j.optInt("cd", 0),
+            invoiceLines = invoices,
+            netCredits = j.optInt("nc", 0),
+            debtChange = j.optInt("dc", 0),
+            pilotScoreDelta = j.optInt("ps", 0),
+            trustDelta = j.optInt("td", 0),
+            suspicionDelta = j.optInt("sd", 0),
+            companionDeltas = compDeltas,
+            pendingStoryFlags = j.optJSONArray("pf").toStringList().toSet(),
+            tableDialogue = (0 until tlArr.length()).mapNotNull { tlArr.optJSONObject(it)?.let(::decodeSpeakerLine) },
+            closingChoices = (0 until ccArr.length()).mapNotNull { ccArr.optJSONObject(it)?.let(::decodeStoryChoice) },
+            closingReply = j.optJSONObject("cr")?.let(::decodeSpeakerLine),
+            closingSubmitted = j.optBoolean("cs", false),
+            clueDiscovered = clue,
+            enemiesDown = j.optInt("ed", 0),
+            dronesIntercepted = j.optInt("di", 0),
+            crisisEscalationTriggered = j.optBoolean("ce", false),
+            defiantCallsigns = j.optJSONArray("df").toStringList(),
+            retreatedCallsigns = j.optJSONArray("rt").toStringList(),
+            sourceBadge = j.optString("sb", "WAR ROOM LOG"),
+            isAiEnriching = false,
+            recentReactions = (0 until rrArr.length()).mapNotNull { rrArr.optJSONObject(it)?.let(::decodeReaction) },
+            wingmanId = j.optString("wi", "").ifBlank { null },
+            tableAttendeeIds = j.optJSONArray("ta").toStringList().toSet(),
+            hackAlertLine = j.optJSONObject("ha")?.let(::decodeSpeakerLine)
+        )
+    }
+
+    private fun JSONArray?.toStringList(): List<String> {
+        if (this == null) return emptyList()
+        return (0 until length()).map { getString(it) }
     }
 }
 

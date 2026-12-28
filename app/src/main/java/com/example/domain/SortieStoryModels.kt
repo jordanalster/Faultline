@@ -210,7 +210,12 @@ data class SortieStoryState(
     val isAiEnriching: Boolean = false,
     val recentReactions: List<AttitudeReaction> = emptyList(),
     val hackAlertLine: StorySpeakerLine? = null,
-    val wingmanChangedNotice: String? = null
+    val wingmanChangedNotice: String? = null,
+    val recentSquadActionKeys: Map<String, List<String>> = emptyMap(),
+    val lastChoiceId: String? = null,
+    val lastChoiceBadge: String? = null,
+    val lastChoiceMethods: List<String> = emptyList(),
+    val lastChoiceHeatDelta: Int = 0
 )
 
 data class InvoiceLine(
@@ -253,4 +258,20 @@ data class WarRoomDebriefState(
     val wingmanId: String? = null,
     val tableAttendeeIds: Set<String> = emptySet(),
     val hackAlertLine: StorySpeakerLine? = null
+)
+
+enum class ActiveSortiePhase {
+    SORTIE,
+    FINISHED,
+    WAR_ROOM
+}
+
+data class ActiveSortieSnapshot(
+    val contractId: String,
+    val contractCode: String,
+    val phase: ActiveSortiePhase,
+    val storyState: SortieStoryState,
+    val warRoomDebrief: WarRoomDebriefState? = null,
+    val savedAtMs: Long = 0L,
+    val checkpointLabel: String = "SORTIE START"
 )

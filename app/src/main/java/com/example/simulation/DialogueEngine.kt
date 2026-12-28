@@ -28,7 +28,7 @@ data class PreSortieChannel(
 object DialogueEngine {
 
     fun buildPreSortieChannels(ledger: CampaignLedger): List<PreSortieChannel> = buildList {
-        add(PreSortieChannel("voss", "GUNTHER VOSS", "BROKER", true, 0xFFD69A3A))
+        add(PreSortieChannel("voss", "GUNTHER WEST", "BROKER", true, 0xFFD69A3A))
         val activeCombat = ledger.roster.filter { it.alive && it.recruited && !it.isNonCombat && it.id in ledger.activeSquadIds }
             .ifEmpty { ledger.roster.filter { it.alive && it.recruited && !it.isNonCombat }.take(2) }
         val supportCrew = ledger.roster.filter { it.alive && it.recruited && it.isNonCombat }
@@ -96,21 +96,21 @@ object DialogueEngine {
                 contract.act >= 3 && warm -> "Been holding bridgeheads twelve years, $addr. Half those contracts were garbage. This squad? Not garbage. Say the word and I'll eat the front arc."
                 contract.act >= 2 -> "Fuel invoices jumped twice this week and spare actuators are back-ordered across the rim. Helios and K-Trust are squeezing every independent bay dry. Keep your armor angled right on ${contract.sector.take(10)}, $addr."
                 lowTrust -> "Keep your spacing tight, $rank. I don't scrape green drivers off slag walls for eighteen percent.$appearanceNote"
-                else -> "Breach lane looks dry on the plate, $addr. Watch your flank lines—Vex likes cutting corners before the smoke clears.$appearanceNote"
+                else -> "Breach lane looks dry on the plate, $addr. Watch your flank lines—Tig likes cutting corners before the smoke clears.$appearanceNote"
             }
             "cmp_kestrel" -> when {
                 contract.hasBoss -> "Funny thing—my dash tape finally peeled off. Hey, $addr. Whatever the corps throw at the relay down there, I'm not pulling out while your reactor's still hot. Not leaving you."
                 warm -> "Told bay tech to sharpen the spike twice for ${contract.title}. Keep watching my back like that and I might actually let you buy me a real drink, $addr.$appearanceNote"
                 lowTrust -> "Just stay out of my flank line, $rank. I run fast and I don't brake for rookies."
-                else -> "Hey, $addr. Figured I'd slide onto your wing again before Hale claims all the good spots.$appearanceNote"
+                else -> "Hey, $addr. Figured I'd slide onto your wing again before Rossi claims all the good spots.$appearanceNote"
             }
             "cmp_droz" -> when {
                 contract.hasBoss -> "Calculated the vault ceiling load three times, $addr. If that fortress dumps its cooling vents, I can drop 120mm right down its throat. You stay upright."
-                warm -> "Brought good brewed mud-coffee for after the drop, $addr. Keep those flankers off my rear knees and I'll flatten every ruin on the map.$appearanceNote"
+                warm -> "Brought good brewed mud-coffee for after the sortie, $addr. Keep those flankers off my rear knees and I'll flatten every ruin on the map.$appearanceNote"
                 else -> "Masonry looks brittle in ${contract.sector.take(10)}, $addr. Give me one clean sightline and I'll bury those drone nests under their own roofs.$appearanceNote"
             }
             "cmp_sato" -> when {
-                warm -> "My last Broker vanished with half my pension. Good to fly with a $addr who actually reads the client fine print before dropping.$appearanceNote"
+                warm -> "My last Broker vanished with half my pension. Good to roll with a $addr who actually reads the client fine print before moving out.$appearanceNote"
                 else -> "Pay's straight and the wires are fresh, $addr. Point me at the softest rear plate and keep the client happy.$appearanceNote"
             }
             "cmp_priya" -> when {
@@ -120,9 +120,9 @@ object DialogueEngine {
                 else -> "Waterfall shows heavy ground static along ${contract.sector.take(10)}, $rank. Don't tune out Channel 2 once tracers start flying—I can't save you from a fiber spool you mute.$appearanceNote"
             }
             "cmp_doc" -> when {
-                contract.hasBoss -> "Put the cigarette out, $addr—med-bay lights are already warm. Hale gave me the same stubborn jaw at Kestrel Ridge before he ate shrapnel. Bring him back upright, and keep your own canopy shut."
+                contract.hasBoss -> "Put the cigarette out, $addr—med-bay lights are already warm. Rossi gave me the same stubborn jaw at Kestrel Ridge before he ate shrapnel. Bring him back upright, and keep your own canopy shut."
                 warm -> "Hands look steadier than they did a week ago, $addr. Good. Means I can keep drinking the cheap stuff instead of scrubbing soot out of your collarbone after ${contract.title}.$appearanceNote"
-                contract.act >= 2 -> "Hale just chewed me out for smoking near the coolant rack—same lecture he gave me outside Kestrel Ridge ten years ago. Watch his left flank for me, $addr; his knee still stiffens up in damp air.$appearanceNote"
+                contract.act >= 2 -> "Rossi just chewed me out for smoking near the coolant rack—same lecture he gave me outside Kestrel Ridge ten years ago. Watch his left flank for me, $addr; his knee still stiffens up in damp air.$appearanceNote"
                 else -> "Fresh $rank, fresh knuckles. Do me a favor out on ${contract.sector.take(10)}—try not to come back in pieces. I'm down to two good sutures and half a pack of smokes.$appearanceNote"
             }
             else -> when {
@@ -140,7 +140,7 @@ object DialogueEngine {
                 id = "cs_steady_${companion.id}_${contract.id}",
                 label = when (companion.id) {
                     "cmp_kestrel" -> "\"Save the bravado till we're back in Bay 2. I'll cover the first drink.\""
-                    "cmp_priya" -> "\"You keep Channel 2 clear, Priya—I'll actually listen this drop.\""
+                    "cmp_priya" -> "\"You keep Channel 2 clear, Priya—I'll actually listen this sortie.\""
                     "cmp_doc" -> "\"Keep the sutures in the drawer, Doc. I plan on walking off the lift.\""
                     else -> "\"Watch your own hull first—I need you walking back to Bay 2.\""
                 },
@@ -148,7 +148,7 @@ object DialogueEngine {
                 replyText = when {
                     companion.id == "cmp_kestrel" -> "Deal, $addr. Try not to get scorched out there—I hate drinking alone."
                     companion.id == "cmp_priya" -> "I'll believe it when you don't step through a jammer lobe, $addr. Channel 2 stays open."
-                    companion.id == "cmp_doc" -> "Every pilot says that before the ramp drops. Still—I'd rather drink with you than stitch you, $addr."
+                    companion.id == "cmp_doc" -> "Every pilot says that before the gate opens. Still—I'd rather drink with you than stitch you, $addr."
                     warm -> "Heh. Look at us, talking like we'll get old. Copy that, $addr."
                     else -> "...Alright. Fair enough. Don't get yourself cooked either."
                 },
@@ -162,14 +162,14 @@ object DialogueEngine {
                 id = "cs_tactical_${companion.id}_${contract.id}",
                 label = when {
                     companion.id == "cmp_priya" -> "\"Flag any corporate carrier spikes early—I don't want blind corners.\""
-                    companion.id == "cmp_doc" -> "\"You and Hale still fighting over Kestrel Ridge, or are you two just old married vets?\""
+                    companion.id == "cmp_doc" -> "\"You and Rossi still fighting over Kestrel Ridge, or are you two just old married vets?\""
                     contract.act == 4 -> "Stay inside cover arcs and call every kill-zone early."
                     else -> "Stick to the client brief—clean angles, minimal wasted steel."
                 },
                 replySpeaker = companion.callsign,
                 replyText = when (companion.id) {
                     "cmp_priya" -> "Already filtering the harmonic drift. If a spotter keys a mic, you'll know before the drone leaves the roof."
-                    "cmp_doc" -> "Hah. Don't let Marcus hear you say that—he'll add another lap to your pre-flight. Stubborn bastard saved my neck on that ridge, though."
+                    "cmp_doc" -> "Hah. Don't let John hear you say that—he'll add another lap to your pre-flight. Stubborn bastard saved my neck on that ridge, though."
                     else -> "Solid plan. Marking arcs on my canopy glass now."
                 },
                 replyAccentHex = 0xFF7DA36B,
@@ -226,7 +226,7 @@ object DialogueEngine {
                     label = when (companion.id) {
                         "cmp_kestrel" -> "\"Forget the bay bar. Spend the off-shift with me instead.\""
                         "cmp_priya" -> "\"You spend twelve hours listening to everyone else's voice. Come talk to me off the clock.\""
-                        "cmp_hale" -> "\"You never drop the armor, Hale. Let me see the version off duty.\""
+                        "cmp_hale" -> "\"You never drop the armor, Rossi. Let me see the version off duty.\""
                         "cmp_droz" -> "\"Pour two cups tonight—I'm staying past debrief.\""
                         else -> "\"You're quiet on the deck, Sato. Stay and talk after refuel.\""
                     },
@@ -234,9 +234,9 @@ object DialogueEngine {
                     replyText = when (companion.id) {
                         "cmp_kestrel" -> "Careful talking like that on a hot mic, $addr. Might actually take you up on it."
                         "cmp_priya" -> "...Dry line, $addr. Works better than it should. Bring back intact hardware and I'll pour the tea."
-                        "cmp_hale" -> "...Heh. Careful what you wish for, $addr. After the drop, maybe."
+                        "cmp_hale" -> "...Heh. Careful what you wish for, $addr. After the sortie, maybe."
                         "cmp_droz" -> "Deal. I'll save the warm bench in the corner."
-                        else -> "Didn't peg you as bold. We'll see how the drop goes, $addr."
+                        else -> "Didn't peg you as bold. We'll see how the sortie goes, $addr."
                     },
                     replyAccentHex = 0xFFD69A3A,
                     companionId = companion.id,
@@ -275,7 +275,7 @@ object DialogueEngine {
         ) {
             val lines = mutableListOf(
                 CommsLine(
-                    "GUNTHER VOSS",
+                    "GUNTHER WEST",
                     "PRIORITY // RESERVE RELAY",
                     "${ledger.addressForVoss()}—Helios and K-Trust just dumped full-spectrum jamming down the shaft to lock us out before the Fracture slips! I'm burning Bay 2's last reserve transponder to hold your extraction lane open. Lock that stabilizer now!",
                     0xFFB84537
@@ -313,7 +313,7 @@ object DialogueEngine {
                     CommsReplyChoice(
                         id = "b_save_them",
                         label = "\"Hold that transponder steady, Gunther! We're locking the seal!\"",
-                        replySpeaker = "GUNTHER VOSS",
+                        replySpeaker = "GUNTHER WEST",
                         replyText = "Not letting go until your lift clears the rim. Bring that fortress down!",
                         replyAccentHex = 0xFFD69A3A,
                         trustDelta = 6,
@@ -322,7 +322,7 @@ object DialogueEngine {
                     CommsReplyChoice(
                         id = "b_swear",
                         label = "\"Tell Helios and K-Trust they picked the wrong bay to starve out.\"",
-                        replySpeaker = "GUNTHER VOSS",
+                        replySpeaker = "GUNTHER WEST",
                         replyText = "Save the speech for the War Room. Crack AEGIS-00 first!",
                         replyAccentHex = 0xFFB84537,
                         trustDelta = 4,
@@ -349,7 +349,7 @@ object DialogueEngine {
                 title = "${down.name.uppercase()} CRIPPLED",
                 channelTag = "SQUAD NET",
                 lines = buildList {
-                    add(CommsLine("GUNTHER VOSS", "OPS", "${down.name} just went black on telemetry! Keep hammering the exposed housings!", 0xFFD69A3A))
+                    add(CommsLine("GUNTHER WEST", "OPS", "${down.name} just went black on telemetry! Keep hammering the exposed housings!", 0xFFD69A3A))
                     if (ally != null) {
                         val cmp = ledger.roster.firstOrNull { it.id == ally.companionId }
                         val word = if (cmp?.callsPlayerPilot == true) "Pilot" else "Burner"
@@ -360,7 +360,7 @@ object DialogueEngine {
                     CommsReplyChoice(
                         id = "bn_push",
                         label = "\"Push the gap—hit the next glowing node!\"",
-                        replySpeaker = ally?.callsign ?: "GUNTHER VOSS",
+                        replySpeaker = ally?.callsign ?: "GUNTHER WEST",
                         replyText = "On it! Keeping pressure on the core!",
                         replyAccentHex = 0xFF7DA36B,
                         companionId = ally?.companionId,
@@ -369,7 +369,7 @@ object DialogueEngine {
                     CommsReplyChoice(
                         id = "bn_brace",
                         label = "\"Stay smart. Watch the red barrage zones first.\"",
-                        replySpeaker = ally?.callsign ?: "GUNTHER VOSS",
+                        replySpeaker = ally?.callsign ?: "GUNTHER WEST",
                         replyText = "Roger—hugging the pylons between salvos.",
                         replyAccentHex = 0xFF7DA36B,
                         companionId = ally?.companionId,
@@ -464,7 +464,7 @@ object DialogueEngine {
                     CommsReplyChoice(
                         id = "ec_probe",
                         label = "\"What do you know about Oakhaven? Say it plain!\"",
-                        replySpeaker = "GUNTHER VOSS",
+                        replySpeaker = "GUNTHER WEST",
                         replyText = "Cut the open band, ${ledger.callsign}. Static's softening your trigger—finish the target.",
                         replyAccentHex = 0xFFD69A3A,
                         suspicionDelta = 8,
@@ -473,7 +473,7 @@ object DialogueEngine {
                     CommsReplyChoice(
                         id = "ec_cut",
                         label = "(Kill the open channel and keep locking targets.)",
-                        replySpeaker = activeAllies.firstOrNull()?.callsign ?: "GUNTHER VOSS",
+                        replySpeaker = activeAllies.firstOrNull()?.callsign ?: "GUNTHER WEST",
                         replyText = "Clean discipline. Keep the net clear.",
                         replyAccentHex = 0xFF7DA36B,
                         trustDelta = 3,
@@ -496,7 +496,7 @@ object DialogueEngine {
                 channelTag = "ENCRYPTED LEAK",
                 lines = listOf(
                     CommsLine("STATIC-4", "EW INTERCEPT", bleedText, 0xFFD69A3A),
-                    CommsLine("GUNTHER VOSS", "OPS", "Pull that packet into the local buffer and finish the fight. We read it in the War Room.", 0xFFD69A3A)
+                    CommsLine("GUNTHER WEST", "OPS", "Pull that packet into the local buffer and finish the fight. We read it in the War Room.", 0xFFD69A3A)
                 ),
                 choices = listOf(
                     CommsReplyChoice(
@@ -511,7 +511,7 @@ object DialogueEngine {
                     CommsReplyChoice(
                         id = "cl_press",
                         label = "\"Did Helios really bury a Fracture warning on us?\"",
-                        replySpeaker = "GUNTHER VOSS",
+                        replySpeaker = "GUNTHER WEST",
                         replyText = "Save the swearing for the table, ${ledger.callsign}. Keep your eyes on the guns first.",
                         replyAccentHex = 0xFFB84537,
                         trustDelta = 3
@@ -519,7 +519,7 @@ object DialogueEngine {
                     CommsReplyChoice(
                         id = "cl_drop",
                         label = "\"Copy. Logging it and staying on target.\"",
-                        replySpeaker = "GUNTHER VOSS",
+                        replySpeaker = "GUNTHER WEST",
                         replyText = "...Sensible. Watch your west arc.",
                         replyAccentHex = 0xFFD69A3A,
                         trustDelta = 4

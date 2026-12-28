@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import android.graphics.BitmapFactory
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -20,14 +21,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -45,6 +50,7 @@ import com.example.ui.theme.RustedSteel
 import com.example.ui.theme.SteelBorder
 import com.example.ui.theme.StencilCream
 import com.example.ui.theme.StencilMuted
+import com.example.ui.theme.VoidCoal
 
 /** Industrial olive-drab & rusted steel panel with subtle rivet corners and top rule. */
 @Composable
@@ -323,6 +329,53 @@ fun BunkerImage(
         modifier = modifier,
         contentScale = contentScale
     )
+}
+
+/** Checks intrinsic bitmap bounds without allocating pixels to detect portrait vs landscape stills. */
+@Composable
+fun rememberIsPortraitDrawable(@DrawableRes resId: Int): Boolean {
+    val context = LocalContext.current
+    return remember(resId) {
+        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        runCatching { BitmapFactory.decodeResource(context.resources, resId, opts) }
+        opts.outHeight > opts.outWidth && opts.outWidth > 0
+    }
+}
+
+/**
+ * Displays a full uncropped image (ContentScale.Fit) over a darkened, blurred copy of itself
+ * so letterbox areas blend seamlessly into the scene rather than showing flat bars.
+ */
+@Composable
+fun FittedStill(
+    @DrawableRes resId: Int,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    imageModifier: Modifier = Modifier.fillMaxSize(),
+    backdropModifier: Modifier = Modifier,
+    backdropAlpha: Float = 0.55f,
+    foregroundAlignment: Alignment = Alignment.Center
+) {
+    Box(modifier = modifier.clipToBounds().background(VoidCoal)) {
+        BunkerImage(
+            resId = resId,
+            contentDescription = "",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .then(backdropModifier)
+                .blur(18.dp)
+        )
+        Box(Modifier.fillMaxSize().background(VoidCoal.copy(alpha = backdropAlpha)))
+        BunkerImage(
+            resId = resId,
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(foregroundAlignment)
+                .then(imageModifier)
+        )
+    }
 }
 
 @Composable

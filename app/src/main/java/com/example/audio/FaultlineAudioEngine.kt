@@ -413,12 +413,12 @@ object HangarBanter {
     data class BanterLine(val speaker: String, val text: String, val sfx: SfxEvent)
 
     val LINES: List<BanterLine> = listOf(
-        BanterLine("HALE-02", "EM haze is thick over Sector 04 tonight. Check your canopy wipers.", SfxEvent.UI_CLICK),
-        BanterLine("VEX-09", "Tell Droz I finally beat his viaduct clear time. By six seconds.", SfxEvent.UI_CLICK),
-        BanterLine("ANVIL-4", "Keep laughing, Vex. Last drop my mortar cleared your flank twice.", SfxEvent.UI_CLICK),
+        BanterLine("ROSSI-02", "EM haze is thick over Sector 04 tonight. Check your canopy wipers.", SfxEvent.UI_CLICK),
+        BanterLine("TIG-09", "Tell Droz I finally beat his viaduct clear time. By six seconds.", SfxEvent.UI_CLICK),
+        BanterLine("ANVIL-4", "Keep laughing, Tig. Last sortie my mortar cleared your flank twice.", SfxEvent.UI_CLICK),
         BanterLine("NEEDLE-3", "Exchange prices jumped on legs again. Somebody's stockpiling before Core 00.", SfxEvent.UI_CLICK),
-        BanterLine("HALE-02", "Gunther's been locked in the War Room since dawn. Bad sign when he stops lecturing.", SfxEvent.UI_CLICK),
-        BanterLine("VEX-09", "Next time we get a clean run, first round at the rim bar's on me.", SfxEvent.UI_CLICK),
-        BanterLine("IRON-6", "New ERA bricks bolted tight. Ready whenever the board drops green.", SfxEvent.UI_CLICK)
+        BanterLine("ROSSI-02", "Gunther's been locked in the War Room since dawn. Bad sign when he stops lecturing.", SfxEvent.UI_CLICK),
+        BanterLine("TIG-09", "Next time we get a clean run, first round at the rim bar's on me.", SfxEvent.UI_CLICK),
+        BanterLine("IRON-6", "New ERA bricks bolted tight. Ready whenever the board flips green.", SfxEvent.UI_CLICK)
     )
 }

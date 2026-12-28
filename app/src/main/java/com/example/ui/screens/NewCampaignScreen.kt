@@ -71,6 +71,7 @@ import com.example.domain.PlayerAvatar
 import com.example.domain.StakesMode
 import com.example.ui.components.BunkerImage
 import com.example.ui.components.BunkerPanel
+import com.example.ui.components.FittedStill
 import com.example.ui.components.HazardStripeRule
 import com.example.ui.components.PlayerPortraitView
 import com.example.ui.components.StencilBadge
@@ -152,9 +153,9 @@ fun NewCampaignScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(140.dp)
+                    .height(150.dp)
             ) {
-                BunkerImage(
+                FittedStill(
                     resId = R.drawable.img_hangar_bay,
                     contentDescription = stringResource(R.string.cd_hangar_banner),
                     modifier = Modifier.fillMaxSize()
@@ -232,7 +233,7 @@ fun NewCampaignScreen(
                             .border(1.dp, AmberTelemetry, RoundedCornerShape(3.dp))
                     )
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("GUNTHER VOSS // BROKER", style = MaterialTheme.typography.labelSmall, color = AmberTelemetry)
+                        Text("GUNTHER WEST // BROKER", style = MaterialTheme.typography.labelSmall, color = AmberTelemetry)
                         Text(
                             text = when (step) {
                                 0 -> "\"Name on the ledger, handle on the net. Don't pick something stupid—if you die inside a week, it's my name on the scrap form.\""

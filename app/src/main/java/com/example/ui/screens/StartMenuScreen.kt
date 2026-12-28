@@ -62,6 +62,7 @@ import com.example.domain.CatalogData
 import com.example.domain.DifficultyLevel
 import com.example.domain.GameSettings
 import com.example.domain.PilotAppearance
+import androidx.compose.ui.layout.ContentScale
 import com.example.ui.components.BunkerImage
 import com.example.ui.components.BunkerPanel
 import com.example.ui.components.HazardStripeRule
@@ -119,11 +120,12 @@ fun StartMenuScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(16f / 9.8f)
+                    .aspectRatio(16f / 9f)
             ) {
                 BunkerImage(
                     resId = R.drawable.img_fracture_banner,
                     contentDescription = "Faultline fractured industrial skyline",
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
                 )
                 Box(
@@ -223,10 +225,18 @@ fun StartMenuScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = "${latestSave.dropsCompleted} DROPS · ${CatalogData.formatCredits(latestSave.credits)} · ${latestSave.mode.code}",
+                                            text = "${latestSave.dropsCompleted} SORTIES · ${CatalogData.formatCredits(latestSave.credits)} · ${latestSave.mode.code}",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = StencilMuted
                                         )
+                                        if (!latestSave.permadied && latestSave.activeSortieCode != null) {
+                                            Spacer(Modifier.height(4.dp))
+                                            StencilBadge(
+                                                text = "SORTIE IN PROGRESS · ${latestSave.activeSortieCode}",
+                                                color = AmberTelemetry,
+                                                backgroundColor = VoidCoal
+                                            )
+                                        }
                                     }
                                     Icon(
                                         Icons.Filled.PlayArrow,
@@ -319,7 +329,7 @@ fun StartMenuScreen(
                                             }
                                             Text("${slot.callsign} — ${slot.fullName}", style = MaterialTheme.typography.titleMedium, color = StencilCream)
                                             Text(
-                                                "ACT 0${slot.act} · ${slot.dropsCompleted} DROPS · ${CatalogData.formatCredits(slot.credits)}",
+                                                "ACT 0${slot.act} · ${slot.dropsCompleted} SORTIES · ${CatalogData.formatCredits(slot.credits)}",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = StencilMuted
                                             )
@@ -328,6 +338,14 @@ fun StartMenuScreen(
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = StencilMuted.copy(alpha = 0.7f)
                                             )
+                                            if (!slot.permadied && slot.activeSortieCode != null) {
+                                                Spacer(Modifier.height(4.dp))
+                                                StencilBadge(
+                                                    text = "SORTIE IN PROGRESS · ${slot.activeSortieCode}",
+                                                    color = AmberTelemetry,
+                                                    backgroundColor = OliveDrabDeep
+                                                )
+                                            }
                                         }
                                         IconButton(onClick = { onDeleteSlot(slot.slotId) }) {
                                             Icon(

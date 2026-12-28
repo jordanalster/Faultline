@@ -153,7 +153,7 @@ object CombatEngine {
         val telegraphed = if (contract.hasBoss) createBossZones(updatedUnits, 1) else emptyList()
 
         val introSub = RadioSubtitle(
-            speaker = "GUNTHER VOSS",
+            speaker = "GUNTHER WEST",
             text = when {
                 contract.hasBoss -> "Core 00 is live. Tap RDR, PDT, or CLG to target fortress subsystems. Dodge red kill-zones!"
                 contract.isMegastructure -> "${contract.sector}—colossal spans, solid pillars. Tuck behind cover facing the shooter!"
@@ -169,7 +169,7 @@ object CombatEngine {
             buildings = buildings,
             telegraphedZones = telegraphed,
             subtitle = introSub,
-            combatLog = listOf("DROP // ${contract.code} — ${contract.sector}")
+            combatLog = listOf("SORTIE // ${contract.code} — ${contract.sector}")
         )
         return initial.copy(recordedTicks = listOf(snapshot(initial)))
     }

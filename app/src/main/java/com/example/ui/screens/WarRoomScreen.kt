@@ -49,6 +49,7 @@ import com.example.domain.WarRoomDebriefState
 import com.example.ui.components.AttitudeReactionStrip
 import com.example.ui.components.BunkerImage
 import com.example.ui.components.BunkerPanel
+import com.example.ui.components.FittedStill
 import com.example.ui.components.HazardStripeRule
 import com.example.ui.components.StencilBadge
 import com.example.ui.theme.AmberTelemetry
@@ -96,9 +97,9 @@ fun WarRoomScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(16f / 8.8f)
+                    .height(240.dp)
             ) {
-                BunkerImage(
+                FittedStill(
                     resId = R.drawable.img_scene_war_room,
                     contentDescription = "Underground bunker War Room briefing table",
                     modifier = Modifier.fillMaxSize()
@@ -120,8 +121,8 @@ fun WarRoomScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     StencilBadge(
-                        text = debrief.sourceBadge,
-                        color = if (debrief.sourceBadge == "GEMINI AI DM") PhosphorGreen else AmberTelemetry,
+                        text = "WAR ROOM LOG",
+                        color = AmberTelemetry,
                         backgroundColor = VoidCoal.copy(alpha = 0.85f)
                     )
                     IconButton(onClick = onToggleMute) {

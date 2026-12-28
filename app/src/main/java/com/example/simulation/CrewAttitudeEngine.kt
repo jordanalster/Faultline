@@ -7,6 +7,7 @@ import com.example.domain.Companion
 import com.example.domain.CompanionPersonality
 import com.example.domain.CompanyClient
 import com.example.domain.ReactionSentiment
+import com.example.domain.StoryBeatKind
 import com.example.domain.StoryChoice
 import com.example.domain.StorySpeakerLine
 import kotlin.random.Random
@@ -43,6 +44,8 @@ object CrewAttitudeEngine {
         patchedInIds: Set<String>,
         beatPrivateWithIds: Set<String>,
         choice: StoryChoice,
+        beatKind: StoryBeatKind = StoryBeatKind.CONTACT,
+        beatSpeakerIds: Set<String> = emptySet(),
         seed: Int = Random.nextInt()
     ): AttitudeEvaluationResult {
         val rng = Random(seed)
@@ -58,6 +61,54 @@ object CrewAttitudeEngine {
         var hackAlert: StorySpeakerLine? = null
 
         val actionTags = choice.methodTags.filter { it in ACTION_VISIBLE_TAGS }
+
+        if (beatKind.isNonCombatScene) {
+            val directCompanionIds = (beatSpeakerIds + setOfNotNull(choice.targetCompanionId) + effectivePrivateIds)
+                .filter { it.startsWith("cmp_") }
+                .toSet()
+            val isPrivateOneOnOne = effectiveDialogueMode == CommsChannelMode.PRIVATE_ENCRYPTED ||
+                (beatKind == StoryBeatKind.POST_SORTIE_SCENE && "voss" !in beatSpeakerIds && directCompanionIds.size <= 1)
+
+            livingCrew.forEach { cmp ->
+                val isDirectSpeaker = cmp.id == choice.targetCompanionId || cmp.id in beatSpeakerIds || cmp.id in effectivePrivateIds
+                if (isPrivateOneOnOne && !isDirectSpeaker) return@forEach
+
+                var totalDelta = 0
+                if (actionTags.isNotEmpty()) {
+                    totalDelta += scoreTagsForCompanion(cmp, actionTags, company)
+                }
+                val directDelta = if (cmp.id == choice.targetCompanionId) choice.companionRespectDelta else 0
+                val dialogueBonus = scoreDialogueTone(cmp, choice)
+                totalDelta += directDelta + dialogueBonus
+
+                val clamped = totalDelta.coerceIn(-9, 9)
+                if (clamped != 0) {
+                    deltas[cmp.id] = (deltas[cmp.id] ?: 0) + clamped
+                    if (kotlin.math.abs(clamped) >= 2 || isDirectSpeaker) {
+                        visibleReactions.add(
+                            AttitudeReaction(
+                                companionId = cmp.id,
+                                callsign = cmp.callsign,
+                                delta = clamped,
+                                sentiment = sentimentFor(clamped),
+                                sourceLabel = if (isDirectSpeaker) "IN PERSON" else "IN ROOM"
+                            )
+                        )
+                    }
+                }
+            }
+
+            val sorted = visibleReactions
+                .sortedByDescending { kotlin.math.abs(it.delta) }
+                .take(4)
+
+            return AttitudeEvaluationResult(
+                companionDeltas = deltas,
+                reactions = sorted,
+                suspicionDelta = suspicionDelta,
+                hackAlertLine = null
+            )
+        }
 
         livingCrew.forEach { cmp ->
             val inField = cmp.id in deployed
@@ -110,7 +161,7 @@ object CrewAttitudeEngine {
                         )
                         hackAlert = StorySpeakerLine(
                             speakerId = "voss",
-                            speakerName = "GUNTHER VOSS",
+                            speakerName = "GUNTHER WEST",
                             roleLabel = "SECURITY ALERT",
                             text = "${cmp.callsign}, get off ${ledger.callsign}'s encrypted line right now. Next tap pulls your bay wire.",
                             accentHex = 0xFFB84537
@@ -213,7 +264,7 @@ object CrewAttitudeEngine {
                         CompanionPersonality.SHIELD_BEARER, CompanionPersonality.FIELD_MEDIC -> -2
                         else -> 0
                     }
-                    actionBadge.contains("CHALLENGE", true) || actionBadge.contains("VOSS", true) -> when (cmp.personality) {
+                    actionBadge.contains("CHALLENGE", true) || actionBadge.contains("WEST", true) || actionBadge.contains("VOSS", true) -> when (cmp.personality) {
                         CompanionPersonality.BOLD_FLANKER -> 4
                         CompanionPersonality.STEADY_VETERAN, CompanionPersonality.EW_SPECIALIST -> 3
                         CompanionPersonality.PRAGMATIC_SOLOIST -> -2
@@ -258,13 +309,13 @@ object CrewAttitudeEngine {
                         )
                         hackAlert = StorySpeakerLine(
                             speakerId = "voss",
-                            speakerName = "GUNTHER VOSS",
+                            speakerName = "GUNTHER WEST",
                             roleLabel = "SECURITY ALERT",
                             text = "${cmp.callsign} just tripped the tap alarm on your private link. Keep your hands off closed channels.",
                             accentHex = 0xFFB84537
                         )
                     } else if (sensorLvl >= 3) {
-                        val bleedDelta = if (actionBadge.contains("VOSS", true)) 2 else -1
+                        val bleedDelta = if (actionBadge.contains("WEST", true) || actionBadge.contains("VOSS", true)) 2 else -1
                         deltas[cmp.id] = bleedDelta
                         reactions.add(
                             AttitudeReaction(

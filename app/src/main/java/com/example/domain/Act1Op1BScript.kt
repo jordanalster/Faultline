@@ -42,7 +42,7 @@ internal object Act1Op1BScript {
                     listOf(
                         StorySpeakerLine(
                             speakerId = "voss",
-                            speakerName = "GUNTHER VOSS",
+                            speakerName = "GUNTHER WEST",
                             roleLabel = "BROKER // BAY 2",
                             text = "K-Trust wants Sector 04B swept before their crane barges arrive. Two light frames squatting in the freight yard under a freelancer calling himself Rivet-8. Clear the basin, leave the salvage stacks intact, and don't let anyone touch their relay shack.",
                             accentHex = COLOR_VOSS
@@ -56,14 +56,14 @@ internal object Act1Op1BScript {
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_kestrel",
-                            speakerName = "VEX-09",
+                            speakerName = "TIG-09",
                             roleLabel = "SCOUT // FLANKER",
                             text = vexLine,
                             accentHex = COLOR_VEX
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "Concrete slabs give cover, not safety. Watch the gantry cranes—infantry climbs the ladders with satchel charges when mechs get tunnel vision.",
                             accentHex = COLOR_HALE
@@ -90,14 +90,14 @@ internal object Act1Op1BScript {
                         StoryChoice(
                             id = "op1b_b0_book",
                             label = "\"We're getting paid to clear a yard, not poke K-Trust's mail. Keep it clean.\"",
-                            subtext = "Stick to the contract · Gunther +trust, Hale nods",
+                            subtext = "Stick to the contract · Gunther +trust, Rossi nods",
                             actionBadge = "BY THE BOOK",
                             sfx = SfxEvent.UI_CLICK,
                             vossTrustDelta = 2,
                             targetCompanionId = "cmp_hale",
                             companionRespectDelta = 2,
                             replySpeakerId = "voss",
-                            replySpeakerName = "GUNTHER VOSS",
+                            replySpeakerName = "GUNTHER WEST",
                             replyRole = "BROKER // BAY 2",
                             replyText = "Smart. We need K-Trust's parts credit more than we need another argument.",
                             replyAccentHex = COLOR_VOSS,
@@ -130,7 +130,7 @@ internal object Act1Op1BScript {
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_kestrel",
-                            speakerName = "VEX-09",
+                            speakerName = "TIG-09",
                             roleLabel = "SCOUT // FLANKER",
                             text = "I can slip the narrow rail alley on the left and herd them into your lane.",
                             accentHex = COLOR_VEX
@@ -141,8 +141,8 @@ internal object Act1Op1BScript {
                     listOf(
                         StoryChoice(
                             id = "op1b_b1_flank",
-                            label = "Use the concrete slabs to creep forward while Vex runs the rail alley.",
-                            subtext = "Coordinated flank · Vex +respect, clean angle",
+                            label = "Use the concrete slabs to creep forward while Teague runs the rail alley.",
+                            subtext = "Coordinated flank · Teague +respect, clean angle",
                             actionBadge = "FLANK",
                             sfx = SfxEvent.COMMS_CHIRP,
                             enemyProgressDelta = 12,
@@ -150,15 +150,15 @@ internal object Act1Op1BScript {
                             targetCompanionId = "cmp_kestrel",
                             companionRespectDelta = 4,
                             replySpeakerId = "cmp_kestrel",
-                            replySpeakerName = "VEX-09",
+                            replySpeakerName = "TIG-09",
                             replyRole = "SCOUT // FLANKER",
                             replyText = "Copy. Moving quiet—keep your heavy feet off the loose gravel.",
                             replyAccentHex = COLOR_VEX,
-                            narrativeOutcome = "Your steel soles crunch softly over wet ballast as Vex's lean Scout vanishes between two gutted boxcars."
+                            narrativeOutcome = "Your steel soles crunch softly over wet ballast as Teague's lean Scout vanishes between two gutted boxcars."
                         ),
                         StoryChoice(
                             id = "op1b_b1_clearroof",
-                            label = "Have Hale put a screening burst across the freight office roofline first.",
+                            label = "Have Rossi put a screening burst across the freight office roofline first.",
                             subtext = "Blind their spotters early · Loud, keeps drones off your back",
                             actionBadge = "CLEAR ROOF",
                             sfx = SfxEvent.AUTOCANNON,
@@ -169,7 +169,7 @@ internal object Act1Op1BScript {
                             targetCompanionId = "cmp_hale",
                             companionRespectDelta = 3,
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "Parapet's clear. Two spotters just hit the fire escape.",
                             replyAccentHex = COLOR_HALE,
@@ -195,14 +195,14 @@ internal object Act1Op1BScript {
                     listOf(
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "Drones overhead! Keep moving or they'll drop right into your louvers!",
                             accentHex = COLOR_HALE
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_kestrel",
-                            speakerName = "VEX-09",
+                            speakerName = "TIG-09",
                             roleLabel = "SCOUT // FLANKER",
                             text = "I've got the second one pinned behind the crane base—finish yours fast!",
                             accentHex = COLOR_VEX
@@ -224,7 +224,7 @@ internal object Act1Op1BScript {
                             methodTags = listOf("BOLD", "RUTHLESS"),
                             pilotScoreDelta = 2,
                             replySpeakerId = "cmp_kestrel",
-                            replySpeakerName = "VEX-09",
+                            replySpeakerName = "TIG-09",
                             replyRole = "SCOUT // FLANKER",
                             replyText = "Jesus—you just folded his whole chassis into the wall!",
                             replyAccentHex = COLOR_VEX,
@@ -232,8 +232,8 @@ internal object Act1Op1BScript {
                         ),
                         StoryChoice(
                             id = "op1b_b2_screened",
-                            label = "Backpedal under Hale's auto-turret umbrella and pick his legs apart.",
-                            subtext = "Measured fire · Lower damage taken, Hale approves",
+                            label = "Backpedal under Rossi's auto-turret umbrella and pick his legs apart.",
+                            subtext = "Measured fire · Lower damage taken, Rossi approves",
                             actionBadge = "SCREENED",
                             sfx = SfxEvent.PD_TRACER,
                             hullDelta = -4,
@@ -244,11 +244,11 @@ internal object Act1Op1BScript {
                             targetCompanionId = "cmp_hale",
                             companionRespectDelta = 3,
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
-                            replyText = "Both drones chewed up. Clean drop.",
+                            replyText = "Both drones chewed up. Clean work.",
                             replyAccentHex = COLOR_HALE,
-                            narrativeOutcome = "Hale's point-defense shreds the falling drones in midair while your bursts shear the Scout's right shin clean off at the piston."
+                            narrativeOutcome = "Rossi's point-defense shreds the falling drones in midair while your bursts shear the Scout's right shin clean off at the piston."
                         )
                     )
                 }
@@ -272,7 +272,7 @@ internal object Act1Op1BScript {
                             speakerId = "rival",
                             speakerName = "RIVET-8",
                             roleLabel = "FREELANCER // JULES MERCER",
-                            text = "K-Trust sent Bay 2? Figures. Voss always takes the dirty sweep jobs. You know what's sitting inside that relay shack they told you not to touch?",
+                            text = "K-Trust sent Bay 2? Figures. West always takes the dirty sweep jobs. You know what's sitting inside that relay shack they told you not to touch?",
                             accentHex = COLOR_ENEMY,
                             isEnemy = true
                         ),
@@ -288,7 +288,7 @@ internal object Act1Op1BScript {
                             speakerId = "cmp_priya",
                             speakerName = "STATIC-4",
                             roleLabel = "EW // COMMS",
-                            text = "(private whisper) He's not lying. The burst packet coming out of that shack has K-Trust logistics headers all over it. Give me ten seconds near the wall and I can pull a mirror copy.",
+                            text = "(private whisper) He's not lying. The burst packet coming out of that shack has K-Trust logistics headers all over it. Get your antenna up against that wall for ten seconds and I can pull a mirror copy.",
                             accentHex = COLOR_PRIYA
                         )
                     )
@@ -327,7 +327,7 @@ internal object Act1Op1BScript {
                             methodTags = listOf("FAST", "RUTHLESS"),
                             vossTrustDelta = 2,
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "Good. Don't let a cornered man talk you into standing still.",
                             replyAccentHex = COLOR_HALE,
@@ -347,13 +347,13 @@ internal object Act1Op1BScript {
                 cameraAngle = CameraAngle.REVERSE_INTERCEPT,
                 commsMode = CommsChannelMode.OPEN_PROXIMITY,
                 narration = { _, _ ->
-                    "Rivet-8 doesn't fight clean—he fires a desperate rocket salvo straight into the rusted cable drum above the pit. With a groan that vibrates through the soles of your boots, a twenty-ton concrete counterweight shears loose and crashes into the flooded basin, throwing up a blinding wall of black mud and iron splinters.\n\nYour forward sensors flicker orange and go snow-blind for two agonizing seconds. In the dark behind your eyes, you hear Vex swearing as her Scout skids sideways on slick steel rails."
+                    "Rivet-8 doesn't fight clean—he fires a desperate rocket salvo straight into the rusted cable drum above the pit. With a groan that vibrates through the soles of your boots, a twenty-ton concrete counterweight shears loose and crashes into the flooded basin, throwing up a blinding wall of black mud and iron splinters.\n\nYour forward sensors flicker orange and go snow-blind for two agonizing seconds. In the dark behind your eyes, you hear Teague swearing as her Scout skids sideways on slick steel rails."
                 },
                 dialogueLines = { _, _ ->
                     listOf(
                         StorySpeakerLine(
                             speakerId = "cmp_kestrel",
-                            speakerName = "VEX-09",
+                            speakerName = "TIG-09",
                             roleLabel = "SCOUT // FLANKER",
                             text = "Mud on my optics—I'm sliding toward the sump trench!",
                             accentHex = COLOR_VEX
@@ -372,9 +372,9 @@ internal object Act1Op1BScript {
                     listOf(
                         StoryChoice(
                             id = "op1b_b4_covervex",
-                            label = "Step into the mud wall and catch Vex's blind side with covering fire.",
-                            subtext = "Protect Vex · Eats flak damage, Vex +respect",
-                            actionBadge = "COVER VEX",
+                            label = "Step into the mud wall and catch Teague's blind side with covering fire.",
+                            subtext = "Protect Teague · Eats flak damage, Teague +respect",
+                            actionBadge = "COVER TIG",
                             sfx = SfxEvent.AUTOCANNON,
                             hullDelta = -10,
                             heatDelta = 12,
@@ -384,11 +384,11 @@ internal object Act1Op1BScript {
                             targetCompanionId = "cmp_kestrel",
                             companionRespectDelta = 5,
                             replySpeakerId = "cmp_kestrel",
-                            replySpeakerName = "VEX-09",
+                            replySpeakerName = "TIG-09",
                             replyRole = "SCOUT // FLANKER",
                             replyText = "Optics back! Okay—okay, I owe you one for that.",
                             replyAccentHex = COLOR_VEX,
-                            narrativeOutcome = "Shrapnel rattles across your viewport like hailstones while your tracer line forces Rivet-8's barrel down long enough for Vex to plant her claws on solid concrete."
+                            narrativeOutcome = "Shrapnel rattles across your viewport like hailstones while your tracer line forces Rivet-8's barrel down long enough for Teague to plant her claws on solid concrete."
                         ),
                         StoryChoice(
                             id = "op1b_b4_counterfire",
@@ -403,7 +403,7 @@ internal object Act1Op1BScript {
                             methodTags = listOf("CLEAN", "BOLD"),
                             pilotScoreDelta = 4,
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "Clean shot. His right arm's dead weight.",
                             replyAccentHex = COLOR_HALE,
@@ -437,7 +437,7 @@ internal object Act1Op1BScript {
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "K-Trust's barge is twenty minutes out. He's done fighting.",
                             accentHex = COLOR_HALE
@@ -461,7 +461,7 @@ internal object Act1Op1BScript {
                             replySpeakerId = "rival",
                             replySpeakerName = "RIVET-8",
                             replyRole = "FREELANCER // JULES MERCER",
-                            replyText = "...Didn't figure Voss's people still had a conscience. Keep your head down when the corps close the roads.",
+                            replyText = "...Didn't figure West's people still had a conscience. Keep your head down when the corps close the roads.",
                             replyAccentHex = COLOR_HALE,
                             narrativeOutcome = "The rusted hatch groans and pops free. A gaunt man in a soaked gray flight suit scrambles out onto the concrete boom, clutching a bruised rib, and vanishes into the rain-streaked scrap rows."
                         ),
@@ -480,7 +480,7 @@ internal object Act1Op1BScript {
                             targetCompanionId = "cmp_kestrel",
                             companionRespectDelta = -4,
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "...Done. Switch off the open band.",
                             replyAccentHex = COLOR_HALE,
@@ -522,14 +522,14 @@ internal object Act1Op1BScript {
                     listOf(
                         StoryChoice(
                             id = "op1b_b6_extract",
-                            label = "Form up on Hale and march back up the rim ramp.",
+                            label = "Form up on Rossi and march back up the rim ramp.",
                             subtext = "Clean extraction",
                             actionBadge = "EXTRACT",
                             sfx = SfxEvent.UI_CLICK,
                             heatDelta = -15,
                             methodTags = listOf("CLEAN"),
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "Good work today. Keep forty meters on the climb out.",
                             replyAccentHex = COLOR_HALE,
@@ -539,7 +539,7 @@ internal object Act1Op1BScript {
                 }
             ),
 
-            // Beat 7 — POST_SORTIE_SCENE — Quarters After Midnight (Vex)
+            // Beat 7 — POST_SORTIE_SCENE — Quarters After Midnight (Teague)
             AuthoredBeatTemplate(
                 id = "op1b_b7_quarters_vex",
                 kind = StoryBeatKind.POST_SORTIE_SCENE,
@@ -550,7 +550,7 @@ internal object Act1Op1BScript {
                 commsMode = CommsChannelMode.PRIVATE_ENCRYPTED,
                 allowWingmanCallouts = false,
                 narration = { _, _ ->
-                    "Your quarters are six feet by nine of painted cinderblock, a bolted cot, and a radiator that ticks like a slow clock. The hallway smells faintly of Doc's cigarette smoke and boiled soup from the mess. You're sitting on the edge of the mattress with a rag and a bottle of solvent, trying to scrub black hydraulic grease out of your knuckles, when two sharp knocks tap the steel door.\n\nVex is standing in the doorway in a faded off-white cropped tank with one strap slipped loose, holding two tin cups and a dented flask. Her eyes are shadowed, coiled even off-duty, like someone who still sleeps with her boots by the door."
+                    "Your quarters are six feet by nine of painted cinderblock, a bolted cot, and a radiator that ticks like a slow clock. The hallway smells faintly of Doc's cigarette smoke and boiled soup from the mess. You're sitting on the edge of the mattress with a rag and a bottle of solvent, trying to scrub black hydraulic grease out of your knuckles, when two sharp knocks tap the steel door.\n\nTeague is standing in the doorway in a faded off-white cropped tank with one strap slipped loose, holding two tin cups and a dented flask. Her eyes are shadowed, coiled even off-duty, like someone who still sleeps with her boots by the door."
                 },
                 dialogueLines = { _, flags ->
                     val vexFollowUp = when {
@@ -559,19 +559,19 @@ internal object Act1Op1BScript {
                         "1b_spared_rivet" in flags ->
                             "You actually popped his hatch in that mud pit. Most fresh Burners would've taken K-Trust's extra two thousand and called it a day. Starting to think you're either stubborn or stupid."
                         else ->
-                            "Two drops in and you haven't puked in your helmet or gotten me killed. That puts you ahead of the last three guys Gunther hired."
+                            "Two sorties in and you haven't puked in your helmet or gotten me killed. That puts you ahead of the last three guys Gunther hired."
                     }
                     listOf(
                         StorySpeakerLine(
                             speakerId = "cmp_kestrel",
-                            speakerName = "VEX-09",
+                            speakerName = "TIG-09",
                             roleLabel = "SCOUT // FLANKER",
                             text = "Radiator's rattling down the whole corridor. Figured you were still awake.",
                             accentHex = COLOR_VEX
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_kestrel",
-                            speakerName = "VEX-09",
+                            speakerName = "TIG-09",
                             roleLabel = "SCOUT // FLANKER",
                             text = vexFollowUp,
                             accentHex = COLOR_VEX
@@ -583,21 +583,21 @@ internal object Act1Op1BScript {
                         StoryChoice(
                             id = "op1b_b7_invite",
                             label = "\"Come in. Pour whatever's in that flask—my hands still smell like burnt copper.\"",
-                            subtext = "Let your guard down · Vex +respect, builds quiet chemistry",
+                            subtext = "Let your guard down · Teague +respect, builds quiet chemistry",
                             actionBadge = "INVITE IN",
                             sfx = SfxEvent.BEER_OPEN,
                             targetCompanionId = "cmp_kestrel",
                             companionRespectDelta = 5,
                             replySpeakerId = "cmp_kestrel",
-                            replySpeakerName = "VEX-09",
+                            replySpeakerName = "TIG-09",
                             replyRole = "SCOUT // FLANKER",
                             replyText = "Tastes like turpentine, fair warning. Doc says it kills the reactor dust in your throat.",
                             replyAccentHex = COLOR_VEX,
-                            narrativeOutcome = "She drops onto the bolted footlocker, leans her shoulders against the cold cinderblock, and hands you a tin cup. For twenty quiet minutes, neither of you talks about contracts, debt, or who might not make it back on the next drop."
+                            narrativeOutcome = "She drops onto the bolted footlocker, leans her shoulders against the cold cinderblock, and hands you a tin cup. For twenty quiet minutes, neither of you talks about contracts, debt, or who might not make it back on the next sortie."
                         ),
                         StoryChoice(
                             id = "op1b_b7_pragmatic",
-                            label = "\"I did what kept us breathing out there, Vex. Nothing more.\"",
+                            label = "\"I did what kept us breathing out there, Tig. Nothing more.\"",
                             subtext = "Hard-edged pragmatism · Grounded, steady",
                             actionBadge = "PRAGMATIC",
                             sfx = SfxEvent.UI_CLICK,
@@ -605,7 +605,7 @@ internal object Act1Op1BScript {
                             targetCompanionId = "cmp_kestrel",
                             companionRespectDelta = 2,
                             replySpeakerId = "cmp_kestrel",
-                            replySpeakerName = "VEX-09",
+                            replySpeakerName = "TIG-09",
                             replyRole = "SCOUT // FLANKER",
                             replyText = "Fair enough. Drink it anyway—you look like hell.",
                             replyAccentHex = COLOR_VEX,

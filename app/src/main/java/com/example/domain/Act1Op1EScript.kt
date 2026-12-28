@@ -40,28 +40,28 @@ internal object Act1Op1EScript {
                     listOf(
                         StorySpeakerLine(
                             speakerId = "voss",
-                            speakerName = "GUNTHER VOSS",
+                            speakerName = "GUNTHER WEST",
                             roleLabel = "BROKER // BAY 2",
                             text = "Look at the red ink so nobody's surprised later. Our normal parts broker folded into a K-Trust subsidiary this morning. Until I find a new supplier, we're running on reserve seals.",
                             accentHex = COLOR_VOSS
                         ),
                         StorySpeakerLine(
                             speakerId = "voss",
-                            speakerName = "GUNTHER VOSS",
+                            speakerName = "GUNTHER WEST",
                             roleLabel = "BROKER // BAY 2",
                             text = "K-Trust wants us to intercept a rival heavy walker—Crane-9—guarding a downed crawler on the Gravel Spur. Their adjusters want the crawler untouched. Truth? Those hydraulic manifolds on that crawler would keep Bay 2 running for a month.",
                             accentHex = COLOR_VOSS
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "Heavy walker on open ash flats means no cover once we step off the gravel berm. Watch his siege mortar—he likes to walk shells onto moving ankles.",
                             accentHex = COLOR_HALE
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_kestrel",
-                            speakerName = "VEX-09",
+                            speakerName = "TIG-09",
                             roleLabel = "SCOUT // FLANKER",
                             text = vexLine,
                             accentHex = COLOR_VEX
@@ -78,7 +78,7 @@ internal object Act1Op1EScript {
                             sfx = SfxEvent.UI_CLICK,
                             vossTrustDelta = 2,
                             replySpeakerId = "voss",
-                            replySpeakerName = "GUNTHER VOSS",
+                            replySpeakerName = "GUNTHER WEST",
                             replyRole = "BROKER // BAY 2",
                             replyText = "Smart head. Still hate owing them a favor.",
                             replyAccentHex = COLOR_VOSS,
@@ -87,17 +87,17 @@ internal object Act1Op1EScript {
                         StoryChoice(
                             id = "op1e_b0_defy",
                             label = "\"If K-Trust is choking our supply lines, maybe we take what Bay 2 needs off that crawler first.\"",
-                            subtext = "Independent defiance · Vex smirks, Gunther's brow furrows",
+                            subtext = "Independent defiance · Teague smirks, Gunther's brow furrows",
                             actionBadge = "DEFY",
                             sfx = SfxEvent.UI_CLICK,
                             targetCompanionId = "cmp_kestrel",
                             companionRespectDelta = 4,
                             replySpeakerId = "cmp_kestrel",
-                            replySpeakerName = "VEX-09",
+                            replySpeakerName = "TIG-09",
                             replyRole = "SCOUT // FLANKER",
                             replyText = "Now you're starting to sound like you actually belong in Bay 2.",
                             replyAccentHex = COLOR_VEX,
-                            narrativeOutcome = "Hale mutters something about repair bills under his breath, but doesn't argue."
+                            narrativeOutcome = "Rossi mutters something about repair bills under his breath, but doesn't argue."
                         )
                     )
                 }
@@ -126,7 +126,7 @@ internal object Act1Op1EScript {
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "If we open fire blind, those flatbeds are right in the shrapnel cone.",
                             accentHex = COLOR_HALE
@@ -165,7 +165,7 @@ internal object Act1Op1EScript {
                             enemyProgressDelta = 16,
                             methodTags = listOf("FAST", "RUTHLESS"),
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "His stabilizers aren't set yet—hammer him before he digs in!",
                             replyAccentHex = COLOR_HALE,
@@ -191,7 +191,7 @@ internal object Act1Op1EScript {
                     listOf(
                         StorySpeakerLine(
                             speakerId = "cmp_kestrel",
-                            speakerName = "VEX-09",
+                            speakerName = "TIG-09",
                             roleLabel = "SCOUT // FLANKER",
                             text = "He's walking shells onto our stride rhythm! Don't run in a straight line!",
                             accentHex = COLOR_VEX
@@ -219,7 +219,7 @@ internal object Act1Op1EScript {
                             methodTags = listOf("BOLD", "FAST"),
                             pilotScoreDelta = 3,
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "Inside his arc! His mortar's useless at sixty meters!",
                             replyAccentHex = COLOR_HALE,
@@ -278,7 +278,7 @@ internal object Act1Op1EScript {
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "His rear cooling radiator's glowing bright orange through the ash. One clean shot there shuts his whole quad down.",
                             accentHex = COLOR_HALE
@@ -317,7 +317,7 @@ internal object Act1Op1EScript {
                             targetCompanionId = "cmp_hale",
                             companionRespectDelta = 3,
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "Radiator's cooked. Quad's dead in the gravel.",
                             replyAccentHex = COLOR_HALE,
@@ -343,14 +343,14 @@ internal object Act1Op1EScript {
                     listOf(
                         StorySpeakerLine(
                             speakerId = "cmp_kestrel",
-                            speakerName = "VEX-09",
+                            speakerName = "TIG-09",
                             roleLabel = "SCOUT // FLANKER",
                             text = "(private band) Look at that crate. That's six weeks of seals for Bay 2 sitting right there in the mud. K-Trust's trying to starve us out anyway—say we claim the scavs took it before we arrived.",
                             accentHex = COLOR_VEX
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "K-Trust adjusters count every bolt. If we skim their manifest, they'll freeze our credit line faster. Your call.",
                             accentHex = COLOR_HALE
@@ -371,7 +371,7 @@ internal object Act1Op1EScript {
                             targetCompanionId = "cmp_kestrel",
                             companionRespectDelta = 4,
                             replySpeakerId = "cmp_kestrel",
-                            replySpeakerName = "VEX-09",
+                            replySpeakerName = "TIG-09",
                             replyRole = "SCOUT // FLANKER",
                             replyText = "Clamping it now. Let the corporate adjusters cry over their spreadsheet.",
                             replyAccentHex = COLOR_VEX,
@@ -389,7 +389,7 @@ internal object Act1Op1EScript {
                             targetCompanionId = "cmp_hale",
                             companionRespectDelta = 3,
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "Clean handoff. Keeps our name off K-Trust's blacklist for another week.",
                             replyAccentHex = COLOR_HALE,
@@ -417,7 +417,7 @@ internal object Act1Op1EScript {
                             speakerId = "cmp_priya",
                             speakerName = "STATIC-4",
                             roleLabel = "EW // COMMS",
-                            text = "Gunther's waiting in the bay. Just got an urgent Ironway priority ping for tomorrow—Sector 04F, the Signal Switchyard. And heads up... the same black-box frequency I saw on Helios's conduit is bouncing off that relay mast right now.",
+                            text = "Gunther's waiting in the bay. Just got an urgent Ironway priority ping for tomorrow—Sector 04F, the Signal Switchyard. And heads up... that locked burst frequency I flagged off the K-Trust relay shack in 04B is bouncing off that relay mast right now.",
                             accentHex = COLOR_PRIYA
                         )
                     )
@@ -433,7 +433,7 @@ internal object Act1Op1EScript {
                             heatDelta = -15,
                             methodTags = listOf("CLEAN"),
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "Everybody get four hours of rack time. Tomorrow's going to be ugly.",
                             replyAccentHex = COLOR_HALE,
@@ -443,7 +443,7 @@ internal object Act1Op1EScript {
                 }
             ),
 
-            // Beat 6 — POST_SORTIE_SCENE — Bay 2 Night Shift (Gunther & Hale)
+            // Beat 6 — POST_SORTIE_SCENE — Bay 2 Night Shift (Gunther & Rossi)
             AuthoredBeatTemplate(
                 id = "op1e_b6_nightshift",
                 kind = StoryBeatKind.POST_SORTIE_SCENE,
@@ -465,14 +465,14 @@ internal object Act1Op1EScript {
                     listOf(
                         StorySpeakerLine(
                             speakerId = "voss",
-                            speakerName = "GUNTHER VOSS",
+                            speakerName = "GUNTHER WEST",
                             roleLabel = "BROKER // BAY 2",
                             text = vossOpening,
                             accentHex = COLOR_VOSS
                         ),
                         StorySpeakerLine(
                             speakerId = "voss",
-                            speakerName = "GUNTHER VOSS",
+                            speakerName = "GUNTHER WEST",
                             roleLabel = "BROKER // BAY 2",
                             text = "Tomorrow's Ironway job at the Signal Switchyard pays enough to clear a chunk of our fuel tab. Pull that black-box telemetry intact. Whatever's shaking the deep core down there, I want to see it with my own eyes before the corps lock the doors on us.",
                             accentHex = COLOR_VOSS
@@ -489,7 +489,7 @@ internal object Act1Op1EScript {
                             sfx = SfxEvent.UI_CLICK,
                             vossTrustDelta = 5,
                             replySpeakerId = "voss",
-                            replySpeakerName = "GUNTHER VOSS",
+                            replySpeakerName = "GUNTHER WEST",
                             replyRole = "BROKER // BAY 2",
                             replyText = "(a rare, tired half-smile) Don't make promises you haven't priced yet, kid. Go get some sleep.",
                             replyAccentHex = COLOR_VOSS,
@@ -504,7 +504,7 @@ internal object Act1Op1EScript {
                             pilotScoreDelta = 2,
                             vossTrustDelta = 2,
                             replySpeakerId = "voss",
-                            replySpeakerName = "GUNTHER VOSS",
+                            replySpeakerName = "GUNTHER WEST",
                             replyRole = "BROKER // BAY 2",
                             replyText = "Already loaded. See you at dawn.",
                             replyAccentHex = COLOR_VOSS,

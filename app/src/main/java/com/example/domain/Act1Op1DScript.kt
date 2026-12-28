@@ -32,7 +32,7 @@ internal object Act1Op1DScript {
                     listOf(
                         StorySpeakerLine(
                             speakerId = "voss",
-                            speakerName = "GUNTHER VOSS",
+                            speakerName = "GUNTHER WEST",
                             roleLabel = "BROKER // BAY 2",
                             text = "Rimline pooled municipal scrip for this one. Pay's thin, but they're neighbors. A rival mercenary pair under Silt-2 dug into the basalt quarry steps right above Oakhaven's outer clinic housing. They've got infantry spotters holed up in the brick sorting shed next to the clinic wall. Flush them off the terrace—and keep shells off the clinic roof.",
                             accentHex = COLOR_VOSS
@@ -46,7 +46,7 @@ internal object Act1Op1DScript {
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "We'll keep it as clean as the terrace allows, Doc. We're not getting my squad killed to save plate glass.",
                             accentHex = COLOR_HALE
@@ -55,12 +55,12 @@ internal object Act1Op1DScript {
                             speakerId = "cmp_doc",
                             speakerName = "DOC",
                             roleLabel = "BAY MEDIC",
-                            text = "(voice flat, looking straight at Hale) There are kids with slag-lung behind that plate glass, Marcus. Remember what we used to wear the uniform for?",
+                            text = "(voice flat, looking straight at Rossi) There are kids with slag-lung behind that plate glass, John. Remember what we used to wear the uniform for?",
                             accentHex = COLOR_DOC
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "(jaw clenched, quiet) I remember plenty, Doc. Mount up.",
                             accentHex = COLOR_HALE
@@ -72,7 +72,7 @@ internal object Act1Op1DScript {
                         StoryChoice(
                             id = "op1d_b0_promise",
                             label = "\"We'll keep fire off the clinic wall, Doc. Even if it means eating a rougher angle.\"",
-                            subtext = "Promise to protect the clinic · Doc +respect, Hale grunts",
+                            subtext = "Promise to protect the clinic · Doc +respect, Rossi grunts",
                             actionBadge = "PROMISE",
                             sfx = SfxEvent.UI_CLICK,
                             targetCompanionId = "cmp_doc",
@@ -87,13 +87,13 @@ internal object Act1Op1DScript {
                         StoryChoice(
                             id = "op1d_b0_realist",
                             label = "\"I'll avoid the clinic if I can, Doc. My first job is bringing our own people back alive.\"",
-                            subtext = "Honest soldier's math · Hale +respect, Doc's face hardens",
+                            subtext = "Honest soldier's math · Rossi +respect, Doc's face hardens",
                             actionBadge = "REALIST",
                             sfx = SfxEvent.UI_CLICK,
                             targetCompanionId = "cmp_hale",
                             companionRespectDelta = 4,
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "Straight answer. That's all I ask.",
                             replyAccentHex = COLOR_HALE,
@@ -126,7 +126,7 @@ internal object Act1Op1DScript {
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_kestrel",
-                            speakerName = "VEX-09",
+                            speakerName = "TIG-09",
                             roleLabel = "SCOUT // FLANKER",
                             text = "Ugly terrain. No cover on the climb unless we hug the quarry wall.",
                             accentHex = COLOR_VEX
@@ -147,7 +147,7 @@ internal object Act1Op1DScript {
                             targetCompanionId = "cmp_doc",
                             companionRespectDelta = 3,
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "Copy. Pulling the firing arc north—keep your shields high.",
                             replyAccentHex = COLOR_HALE,
@@ -162,7 +162,7 @@ internal object Act1Op1DScript {
                             enemyProgressDelta = 14,
                             methodTags = listOf("FAST", "BOLD"),
                             replySpeakerId = "cmp_kestrel",
-                            replySpeakerName = "VEX-09",
+                            replySpeakerName = "TIG-09",
                             replyRole = "SCOUT // FLANKER",
                             replyText = "Moving fast—stay clear of those taped clinic windows!",
                             replyAccentHex = COLOR_VEX,
@@ -188,7 +188,7 @@ internal object Act1Op1DScript {
                     listOf(
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "Sorting shed's painting our ankles! Either we chew that roofline down right now or we eat drones all the way up the steps!",
                             accentHex = COLOR_HALE
@@ -241,7 +241,7 @@ internal object Act1Op1DScript {
                             targetCompanionId = "cmp_doc",
                             companionRespectDelta = -8,
                             replySpeakerId = "cmp_kestrel",
-                            replySpeakerName = "VEX-09",
+                            replySpeakerName = "TIG-09",
                             replyRole = "SCOUT // FLANKER",
                             replyText = "...Damn. The clinic's east windows just blew in. Generator smoke stopped.",
                             replyAccentHex = COLOR_VEX,
@@ -269,13 +269,13 @@ internal object Act1Op1DScript {
                             speakerId = "rival",
                             speakerName = "SILT-2",
                             roleLabel = "MERCENARY // HANA KESTREL",
-                            text = "Bay 2? Didn't know Rimline still had enough scrip to hire Voss. Look, we don't care about the clinic. K-Trust paid us to hold this quarry step until their survey team locks the water table. Back down the hill and nobody dies for municipal coupons.",
+                            text = "Bay 2? Didn't know Rimline still had enough scrip to hire West. Look, we don't care about the clinic. K-Trust paid us to hold this quarry step until their survey team locks the water table. Back down the hill and nobody dies for municipal coupons.",
                             accentHex = COLOR_ENEMY,
                             isEnemy = true
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "K-Trust again. They're trying to squeeze Oakhaven's water rights too.",
                             accentHex = COLOR_HALE
@@ -302,7 +302,7 @@ internal object Act1Op1DScript {
                         ),
                         StoryChoice(
                             id = "op1d_b3_strike",
-                            label = "Say nothing—let Vex flank the crusher while you hammer her escort's rocket pods.",
+                            label = "Say nothing—let Teague flank the crusher while you hammer her escort's rocket pods.",
                             subtext = "Cold tactical execution · Fast pressure",
                             actionBadge = "STRIKE",
                             sfx = SfxEvent.ROCKET,
@@ -313,7 +313,7 @@ internal object Act1Op1DScript {
                             targetCompanionId = "cmp_kestrel",
                             companionRespectDelta = 3,
                             replySpeakerId = "cmp_kestrel",
-                            replySpeakerName = "VEX-09",
+                            replySpeakerName = "TIG-09",
                             replyRole = "SCOUT // FLANKER",
                             replyText = "Escort's pods are cooking off—he's dropping!",
                             replyAccentHex = COLOR_VEX,
@@ -369,8 +369,8 @@ internal object Act1Op1DScript {
                         ),
                         StoryChoice(
                             id = "op1d_b4_crossfire",
-                            label = "Coordinate a crossfire with Hale to shear her weapon mount cleanly.",
-                            subtext = "Disciplined lance work · Lower heat, Hale approves",
+                            label = "Coordinate a crossfire with Rossi to shear her weapon mount cleanly.",
+                            subtext = "Disciplined lance work · Lower heat, Rossi approves",
                             actionBadge = "CROSSFIRE",
                             sfx = SfxEvent.PD_TRACER,
                             hullDelta = -4,
@@ -381,7 +381,7 @@ internal object Act1Op1DScript {
                             targetCompanionId = "cmp_hale",
                             companionRespectDelta = 4,
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "Weapon's off her shoulder. She's done.",
                             replyAccentHex = COLOR_HALE,
@@ -413,7 +413,7 @@ internal object Act1Op1DScript {
                     listOf(
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "Terrace is clear. Rimline's scrip just hit Gunther's board.",
                             accentHex = COLOR_HALE
@@ -448,7 +448,7 @@ internal object Act1Op1DScript {
                             heatDelta = -12,
                             methodTags = listOf("CLEAN"),
                             replySpeakerId = "cmp_hale",
-                            replySpeakerName = "HALE-02",
+                            replySpeakerName = "ROSSI-02",
                             replyRole = "ASSAULT // NCO",
                             replyText = "Let's move. We've got repairs waiting.",
                             replyAccentHex = COLOR_HALE,
@@ -458,7 +458,7 @@ internal object Act1Op1DScript {
                 }
             ),
 
-            // Beat 6 — POST_SORTIE_SCENE — Med-Bay & Mess Hall (Doc & Hale)
+            // Beat 6 — POST_SORTIE_SCENE — Med-Bay & Mess Hall (Doc & Rossi)
             AuthoredBeatTemplate(
                 id = "op1d_b6_medbay",
                 kind = StoryBeatKind.POST_SORTIE_SCENE,
@@ -469,7 +469,7 @@ internal object Act1Op1DScript {
                 commsMode = CommsChannelMode.VID_FEED,
                 allowWingmanCallouts = false,
                 narration = { _, _ ->
-                    "Bay 2's med-bay smells sharply of bleach, isopropyl alcohol, and the cold cigarette smoke permanently baked into Doc's wool coat. The faded F.A.M.E. lettering on the right side of his neck peeks out above his unbuttoned collar as he leans over a steel sink, scrubbing gray grease off his knuckles.\n\nHale is leaning against the corridor doorframe just outside, arms folded, watching the concrete floor. Neither of them looks relaxed."
+                    "Bay 2's med-bay smells sharply of bleach, isopropyl alcohol, and the cold cigarette smoke permanently baked into Doc's wool coat. The faded F.A.M.E. lettering on the right side of his neck peeks out above his unbuttoned collar as he leans over a steel sink, scrubbing gray grease off his knuckles.\n\nRossi is leaning against the corridor doorframe just outside, arms folded, watching the concrete floor. Neither of them looks relaxed."
                 },
                 dialogueLines = { _, flags ->
                     val docOpening = if ("1d_protected_clinic" in flags) {
@@ -492,7 +492,7 @@ internal object Act1Op1DScript {
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = haleReply,
                             accentHex = COLOR_HALE
@@ -501,12 +501,12 @@ internal object Act1Op1DScript {
                             speakerId = "cmp_doc",
                             speakerName = "DOC",
                             roleLabel = "BAY MEDIC",
-                            text = "(glancing at Hale, half-bitter, half-tired) Always the same math with you, Marcus. Keep the squad breathing, let the Rim rot. Funny how we both ended up in the same leaking hangar anyway.",
+                            text = "(glancing at Rossi, half-bitter, half-tired) Always the same math with you, John. Keep the squad breathing, let the Rim rot. Funny how we both ended up in the same leaking hangar anyway.",
                             accentHex = COLOR_DOC
                         ),
                         StorySpeakerLine(
                             speakerId = "cmp_hale",
-                            speakerName = "HALE-02",
+                            speakerName = "ROSSI-02",
                             roleLabel = "ASSAULT // NCO",
                             text = "(softly, no anger left) Because nobody else would take either of us, Doc.",
                             accentHex = COLOR_HALE
@@ -518,7 +518,7 @@ internal object Act1Op1DScript {
                         StoryChoice(
                             id = "op1d_b6_kestrelridge",
                             label = "\"What actually happened at Kestrel Ridge? You two talk like you're still fighting it.\"",
-                            subtext = "Ask about their shared past · Doc & Hale quiet mutual respect",
+                            subtext = "Ask about their shared past · Doc & Rossi quiet mutual respect",
                             actionBadge = "ASK",
                             sfx = SfxEvent.UI_CLICK,
                             targetCompanionId = "cmp_doc",
@@ -527,13 +527,13 @@ internal object Act1Op1DScript {
                             replySpeakerId = "cmp_doc",
                             replySpeakerName = "DOC",
                             replyRole = "BAY MEDIC",
-                            replyText = "(tapping an unlit cigarette against his thumb) Command told us to hold a rail berm with no relief. Marcus kept sixteen guys alive who should've died by midnight. I patched up the ones who made it—and buried the ones who didn't. We don't have to like each other to know who's still standing when the lights go out.",
+                            replyText = "(tapping an unlit cigarette against his thumb) Command told us to hold a rail berm with no relief. John kept sixteen guys alive who should've died by midnight. I patched up the ones who made it—and buried the ones who didn't. We don't have to like each other to know who's still standing when the lights go out.",
                             replyAccentHex = COLOR_DOC,
-                            narrativeOutcome = "Hale doesn't add a word—just gives Doc one slow, tired nod from the doorway and heads back toward the armory."
+                            narrativeOutcome = "Rossi doesn't add a word—just gives Doc one slow, tired nod from the doorway and heads back toward the armory."
                         ),
                         StoryChoice(
                             id = "op1d_b6_moveon",
-                            label = "\"Patch me up, Doc. Tomorrow's another drop.\"",
+                            label = "\"Patch me up, Doc. Tomorrow's another sortie.\"",
                             subtext = "Keep moving · Grounded, weary",
                             actionBadge = "MOVE ON",
                             sfx = SfxEvent.UI_CLICK,

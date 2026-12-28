@@ -61,7 +61,7 @@ object SortieStoryEngine {
             lines = { cs, rank, _ ->
                 listOf(
                     StorySpeakerLine("ashhound", "ASHHOUND", "RIVAL // KAEL ROURKE", "You're flying Gunther's olive-drab tin, aren't you, $rank? I know the weld pattern on that chest plate. His last driver left half a boot under Sector 04.", 0xFFB84537, true),
-                    StorySpeakerLine("voss", "GUNTHER VOSS", "BROKER // OPS", "$cs, mute that band. Rourke talks because he's out of good rifles.", 0xFFD69A3A),
+                    StorySpeakerLine("voss", "GUNTHER WEST", "BROKER // OPS", "$cs, mute that band. Rourke talks because he's out of good rifles.", 0xFFD69A3A),
                     StorySpeakerLine("ashhound", "ASHHOUND", "RIVAL // KAEL ROURKE", "Rifles? Fine. You angle your knees too sharp for a fresh lease. Ask your Broker why he keeps feeding new drivers into the same viaduct every autumn.", 0xFFB84537, true)
                 )
             },
@@ -113,7 +113,7 @@ object SortieStoryEngine {
             lines = { cs, _, c ->
                 listOf(
                     StorySpeakerLine("rival", c.rivalCallsign, "HOSTILE // ${c.rivalName.uppercase()}", "My knee pin just sheared! Wait—wait, stop bracketing! I'm not even holding the damn salvage claim, I just owe K-Trust two months' diesel!", 0xFFB84537, true),
-                    StorySpeakerLine("voss", "GUNTHER VOSS", "BROKER // OPS", "Don't get soft, $cs. Desperate rigs still pack live rockets.", 0xFFD69A3A)
+                    StorySpeakerLine("voss", "GUNTHER WEST", "BROKER // OPS", "Don't get soft, $cs. Desperate rigs still pack live rockets.", 0xFFD69A3A)
                 )
             },
             choices = { _, _, rc ->
@@ -136,7 +136,7 @@ object SortieStoryEngine {
                         actionBadge = "EXECUTE", sfx = SfxEvent.EXPLOSION,
                         ammoDelta = -3, heatDelta = 14, enemyProgressDelta = 34,
                         methodTags = listOf("RUTHLESS", "FAST"),
-                        replySpeakerId = "voss", replySpeakerName = "GUNTHER VOSS", replyRole = "BROKER // OPS",
+                        replySpeakerId = "voss", replySpeakerName = "GUNTHER WEST", replyRole = "BROKER // OPS",
                         replyText = "...Clean telemetry. Not romantic, just how you live to spend the check.",
                         replyAccentHex = 0xFFD69A3A,
                         narrativeOutcome = "The diesel pack catches and splits the hull open against a boxcar. The yard goes dead silent except for falling soot.",
@@ -165,7 +165,7 @@ object SortieStoryEngine {
                 listOf(
                     StorySpeakerLine("ashhound", "ASHHOUND", "RIVAL // KAEL ROURKE", "Good, you survived the scrap basins. Now look at the mast behind me, $cs. Notice whose telemetry dish is bolted halfway up that steel?", 0xFFB84537, true),
                     StorySpeakerLine("ashhound", "ASHHOUND", "RIVAL // KAEL ROURKE", "It isn't Ironway's. Helios and K-Trust have been scraping YOUR reactor curves straight off the relay for six months.", 0xFFB84537, true),
-                    StorySpeakerLine("voss", "GUNTHER VOSS", "BROKER // OPS", "Priya's been trying to prove that wiretap for weeks. Take the mast intact, $cs—don't hand them an excuse to wipe the buffer.", 0xFFD69A3A)
+                    StorySpeakerLine("voss", "GUNTHER WEST", "BROKER // OPS", "Priya's been trying to prove that wiretap for weeks. Take the mast intact, $cs—don't hand them an excuse to wipe the buffer.", 0xFFD69A3A)
                 )
             },
             choices = { _, _, rc ->
@@ -255,7 +255,7 @@ object SortieStoryEngine {
             lines = { cs, _, _ ->
                 listOf(
                     StorySpeakerLine("weld", "WELD-0", "RIVAL // NIKO ORLOV", "Afternoon, $cs. Tell Ironway their freight spikes cracked half our ribs last winter. No hard feelings if I drop a mortar on your forehead, yeah?", 0xFFB84537, true),
-                    StorySpeakerLine("voss", "GUNTHER VOSS", "BROKER // OPS", "Orlov ran quarry artillery before the Sinks opened. Keep moving or stop wasting my steel.", 0xFFD69A3A)
+                    StorySpeakerLine("voss", "GUNTHER WEST", "BROKER // OPS", "Orlov ran quarry artillery before the Sinks opened. Keep moving or stop wasting my steel.", 0xFFD69A3A)
                 )
             },
             choices = { _, _, rc ->
@@ -294,7 +294,7 @@ object SortieStoryEngine {
             lines = { cs, _, _ ->
                 listOf(
                     StorySpeakerLine("ashhound", "ASHHOUND", "RIVAL // KAEL ROURKE", "You made it into Vault 07. Impressive, $cs. Here's your bonus prize: Helios and K-Trust signed the containment write-off last Tuesday. They're locking private bays out of parts and letting Oakhaven eat the tremor.", 0xFFB84537, true),
-                    StorySpeakerLine("voss", "GUNTHER VOSS", "BROKER // OPS", "Rourke. If you're holding their dispatch cipher, drop it and walk. Otherwise shut up.", 0xFFD69A3A),
+                    StorySpeakerLine("voss", "GUNTHER WEST", "BROKER // OPS", "Rourke. If you're holding their dispatch cipher, drop it and walk. Otherwise shut up.", 0xFFD69A3A),
                     StorySpeakerLine("ashhound", "ASHHOUND", "RIVAL // KAEL ROURKE", "Your Broker's already burning his own reserve cash paying Oakhaven evacuation retainers, kid—and he's running out of steel. When Core 00 cycles, the syndicates won't leave an open shaft for freelancers.", 0xFFB84537, true)
                 )
             },
@@ -306,7 +306,7 @@ object SortieStoryEngine {
                         actionBadge = "CONFRONT", sfx = SfxEvent.COMMS_CHIRP,
                         hullDelta = -10, enemyProgressDelta = 26,
                         methodTags = listOf("BOLD"),
-                        replySpeakerId = "voss", replySpeakerName = "GUNTHER VOSS", replyRole = "BROKER // ENCRYPTED",
+                        replySpeakerId = "voss", replySpeakerName = "GUNTHER WEST", replyRole = "BROKER // ENCRYPTED",
                         replyText = "...Thin enough that we don't have spare bolts to waste on speeches, $cs. Finish the hall. War Room. Later.",
                         replyAccentHex = 0xFFD69A3A,
                         narrativeOutcome = "His clipped silence confirms every number Rourke just named. Ashhound drops two thermal grenades and breaks through the east blast shutter.",
@@ -346,7 +346,7 @@ object SortieStoryEngine {
             lines = { cs, _, c ->
                 listOf(
                     StorySpeakerLine("rival", c.rivalCallsign, "HOSTILE // ${c.rivalName.uppercase()}", "Hold fire half a beat, $cs. Your company paid double to bury us here—mine paid half to stall you. We both know neither boardroom cares who climbs out.", 0xFFB84537, true),
-                    StorySpeakerLine("voss", "GUNTHER VOSS", "BROKER // OPS", "Don't bite on stall talk. Their flankers are moving while you stare at the console.", 0xFFD69A3A)
+                    StorySpeakerLine("voss", "GUNTHER WEST", "BROKER // OPS", "Don't bite on stall talk. Their flankers are moving while you stare at the console.", 0xFFD69A3A)
                 )
             },
             choices = { cs, _, rc ->
@@ -385,7 +385,7 @@ object SortieStoryEngine {
             lines = { cs, _, c ->
                 listOf(
                     StorySpeakerLine("rival", c.rivalCallsign, "HOSTILE // ${c.rivalName.uppercase()}", "Turn back, $cs. Every bolt below this shelf is shaking itself loose. K-Trust and Helios are jamming every private lift transponder on this ridge once Core 00 cycles.", 0xFFB84537, true),
-                    StorySpeakerLine("voss", "GUNTHER VOSS", "BROKER // OPS", "Priya's burning our reserve dish to hold the shaft open. Keep pushing, $cs—do the job we signed for.", 0xFFD69A3A)
+                    StorySpeakerLine("voss", "GUNTHER WEST", "BROKER // OPS", "Priya's burning our reserve dish to hold the shaft open. Keep pushing, $cs—do the job we signed for.", 0xFFD69A3A)
                 )
             },
             choices = { cs, _, rc ->
@@ -444,7 +444,7 @@ object SortieStoryEngine {
         } else emptyList()
 
         val initialFlags = ledger.storyFlags
-        val (firstBeat, defiant, retreated) = buildBeat(
+        val built = buildBeat(
             contract = contract,
             ledger = ledger,
             stats = stats,
@@ -454,16 +454,20 @@ object SortieStoryEngine {
             bossSubs = bossSubs,
             hull = stats.maxHull,
             heat = 0,
+            ammo = maxAmmo,
+            maxAmmo = maxAmmo,
             enemyProgress = 0,
+            enemiesDown = 0,
             crisisTriggered = false,
-            activeFlags = initialFlags
+            activeFlags = initialFlags,
+            recentActionKeys = emptyMap()
         )
 
         return SortieStoryState(
             contract = contract,
             beatIndex = 0,
             totalBeats = totalBeats,
-            currentBeat = firstBeat,
+            currentBeat = built.beat,
             hull = stats.maxHull,
             maxHull = stats.maxHull,
             heat = 0,
@@ -475,8 +479,9 @@ object SortieStoryEngine {
             dronesIntercepted = 0,
             isAuthoredScript = authored != null,
             bossSubsystems = bossSubs,
-            defiantCallsigns = defiant,
-            retreatedCallsigns = retreated
+            defiantCallsigns = built.defiant,
+            retreatedCallsigns = built.retreated,
+            recentSquadActionKeys = built.recentActionKeys
         )
     }
 
@@ -516,7 +521,9 @@ object SortieStoryEngine {
             beatCommsMode = state.currentBeat.commsMode,
             patchedInIds = state.currentBeat.patchedInIds,
             beatPrivateWithIds = state.currentBeat.privateWithIds,
-            choice = choice
+            choice = choice,
+            beatKind = state.currentBeat.kind,
+            beatSpeakerIds = state.currentBeat.dialogueLines.map { it.speakerId }.toSet()
         )
         val nextCompDeltas = state.pendingCompanionDeltas.toMutableMap()
         attitudeEval.companionDeltas.forEach { (cid, delta) ->
@@ -623,7 +630,7 @@ object SortieStoryEngine {
             )
         }
 
-        val (nextBeat, defiantList, retreatedList) = buildBeat(
+        val built = buildBeat(
             contract = state.contract,
             ledger = ledger,
             stats = stats,
@@ -633,14 +640,22 @@ object SortieStoryEngine {
             bossSubs = nextBossSubs,
             hull = nextHull,
             heat = nextHeat,
+            ammo = nextAmmo,
+            maxAmmo = state.maxAmmo,
             enemyProgress = nextProgress,
+            enemiesDown = nextKills,
             crisisTriggered = state.crisisEscalationTriggered,
-            activeFlags = activeFlags
+            activeFlags = activeFlags,
+            recentActionKeys = state.recentSquadActionKeys,
+            lastChoiceId = choice.id,
+            lastChoiceBadge = choice.actionBadge,
+            lastChoiceMethods = choice.methodTags,
+            lastChoiceHeatDelta = choice.heatDelta
         )
 
         return state.copy(
             beatIndex = nextIdx,
-            currentBeat = nextBeat,
+            currentBeat = built.beat,
             hull = nextHull,
             heat = nextHeat,
             ammo = nextAmmo,
@@ -648,22 +663,27 @@ object SortieStoryEngine {
             enemiesDown = nextKills,
             dronesIntercepted = nextDrones,
             methodTags = nextMethods,
-            usedBeatIdsThisDrop = nextUsed + nextBeat.id,
+            usedBeatIdsThisDrop = nextUsed + built.beat.id,
             pendingStoryFlags = nextPendingFlags,
             bossSubsystems = nextBossSubs,
             pendingCompanionDeltas = nextCompDeltas,
             trustDeltaAcc = state.trustDeltaAcc + choice.vossTrustDelta,
             suspicionDeltaAcc = state.suspicionDeltaAcc + choice.vossSuspicionDelta + attitudeEval.suspicionDelta,
             pilotScoreDeltaAcc = state.pilotScoreDeltaAcc + choice.pilotScoreDelta,
-            defiantCallsigns = (state.defiantCallsigns + defiantList).distinct(),
-            retreatedCallsigns = (state.retreatedCallsigns + retreatedList).distinct(),
+            defiantCallsigns = (state.defiantCallsigns + built.defiant).distinct(),
+            retreatedCallsigns = (state.retreatedCallsigns + built.retreated).distinct(),
             crisisEscalationTriggered = state.crisisEscalationTriggered || (state.contract.hasBoss && nextIdx == 3),
             lastResolutionLine = choice.narrativeOutcome,
             lastResolutionSpeaker = resolutionSpeaker,
             actionFlash = nextFlash,
             recentReactions = attitudeEval.reactions,
             hackAlertLine = attitudeEval.hackAlertLine,
-            wingmanChangedNotice = wingmanNotice
+            wingmanChangedNotice = wingmanNotice,
+            recentSquadActionKeys = built.recentActionKeys,
+            lastChoiceId = choice.id,
+            lastChoiceBadge = choice.actionBadge,
+            lastChoiceMethods = choice.methodTags,
+            lastChoiceHeatDelta = choice.heatDelta
         )
     }
 
@@ -678,144 +698,12 @@ object SortieStoryEngine {
         return assigned.ifEmpty { ledger.roster.filter { !it.isNonCombat && it.alive && it.recruited }.take(1) }
     }
 
-    private fun buildAutonomousWingmanMoves(
-        ledger: CampaignLedger,
-        contract: Contract,
-        beatIndex: Int,
-        isBossCrisis: Boolean
-    ): Triple<List<AutonomousWingmanCallout>, List<String>, List<String>> {
-        val callouts = mutableListOf<AutonomousWingmanCallout>()
-        val defiant = mutableListOf<String>()
-        val retreated = mutableListOf<String>()
-        val crew = activeSquad(ledger)
-
-        crew.forEach { cmp ->
-            val rank = if (cmp.callsPlayerPilot) "Pilot" else "Burner"
-            val addr = ledger.addressFor(cmp)
-            if (isBossCrisis) {
-                val stays = cmp.respectScore >= 55 || ledger.pilotScore >= 65 || cmp.id == "cmp_kestrel" && cmp.respectScore >= 52
-                if (stays) {
-                    defiant.add(cmp.callsign)
-                    callouts.add(
-                        AutonomousWingmanCallout(
-                            companionId = cmp.id,
-                            callsign = cmp.callsign,
-                            personalityTag = "HOLDING THE LINE",
-                            actionTitle = "Locks beside ${ledger.callsign}.",
-                            actionDetail = when (cmp.id) {
-                                "cmp_kestrel" -> "Vex pushes straight through the corporate jamming wall, spikes the blast shutter open, and tells $addr she is not leaving without them."
-                                "cmp_hale" -> "Hale steps up onto your blast flank, muttering that twelve years on the rim taught him who holds the floor when the lights flicker."
-                                else -> "${cmp.callsign} rides out the seismic surge and anchors armor to your left arc."
-                            },
-                            enemyPressureDelta = 12,
-                            bonusMethodTag = "LOYAL",
-                            isDefiant = true,
-                            accentHex = 0xFF7DA36B
-                        )
-                    )
-                } else {
-                    retreated.add(cmp.callsign)
-                    callouts.add(
-                        AutonomousWingmanCallout(
-                            companionId = cmp.id,
-                            callsign = cmp.callsign,
-                            personalityTag = "PULLING BACK",
-                            actionTitle = "Cuts toward the lift shaft.",
-                            actionDetail = "${cmp.callsign} breaks formation and sprints for the upper elevator before corporate jamming seals the cage.",
-                            hullDelta = -6,
-                            accentHex = 0xFFA8A090
-                        )
-                    )
-                }
-                return@forEach
-            }
-
-            // Standard autonomous personality-driven action
-            val callout = when (cmp.personality) {
-                CompanionPersonality.BOLD_FLANKER -> {
-                    if (beatIndex == 1) {
-                        AutonomousWingmanCallout(
-                            companionId = cmp.id,
-                            callsign = cmp.callsign,
-                            personalityTag = cmp.personality.shortLabel,
-                            actionTitle = "Breaks formation on the flank.",
-                            actionDetail = "${cmp.callsign} cuts ahead without waiting for orders and catches two scouts behind the far wall.",
-                            enemyPressureDelta = 14,
-                            hullDelta = if (cmp.respectScore >= 56) 0 else -4,
-                            bonusMethodTag = "BOLD",
-                            accentHex = 0xFFD69A3A
-                        )
-                    } else {
-                        AutonomousWingmanCallout(
-                            companionId = cmp.id,
-                            callsign = cmp.callsign,
-                            personalityTag = cmp.personality.shortLabel,
-                            actionTitle = "Dives in with the pile spike.",
-                            actionDetail = "${cmp.callsign} spots an opening on your left arc and drives a tungsten spike through a flanker's hip joint.",
-                            enemyPressureDelta = 12,
-                            bonusMethodTag = "FAST",
-                            accentHex = 0xFFD69A3A
-                        )
-                    }
-                }
-                CompanionPersonality.STEADY_VETERAN -> AutonomousWingmanCallout(
-                    companionId = cmp.id,
-                    callsign = cmp.callsign,
-                    personalityTag = cmp.personality.shortLabel,
-                    actionTitle = "Intercepts a tethered drone.",
-                    actionDetail = "${cmp.callsign} tracks a fiber spool in the north window and shreds the drone with point-defense before it clears your shoulder.",
-                    hullDelta = 4,
-                    enemyPressureDelta = 8,
-                    bonusMethodTag = "CLEAN",
-                    accentHex = 0xFF7DA36B
-                )
-                CompanionPersonality.TEAM_ANCHOR -> AutonomousWingmanCallout(
-                    companionId = cmp.id,
-                    callsign = cmp.callsign,
-                    personalityTag = cmp.personality.shortLabel,
-                    actionTitle = "Drops an unrequested 120mm shell.",
-                    actionDetail = "${cmp.callsign} spots an ambush nest ahead of your lane and buries the corner masonry before you step out.",
-                    enemyPressureDelta = 13,
-                    bonusMethodTag = if (contract.company == CompanyClient.RIMLINE) "COLLATERAL" else "RUTHLESS",
-                    accentHex = 0xFFD69A3A
-                )
-                CompanionPersonality.PRAGMATIC_SOLOIST -> AutonomousWingmanCallout(
-                    companionId = cmp.id,
-                    callsign = cmp.callsign,
-                    personalityTag = cmp.personality.shortLabel,
-                    actionTitle = "Holds a deep ridge angle.",
-                    actionDetail = "${cmp.callsign} stays clear of mortar splash and picks off the enemy ammo mule from long wire instead.",
-                    enemyPressureDelta = 9,
-                    bonusMethodTag = "CLEAN",
-                    accentHex = 0xFF8C9BA5
-                )
-                CompanionPersonality.SHIELD_BEARER -> AutonomousWingmanCallout(
-                    companionId = cmp.id,
-                    callsign = cmp.callsign,
-                    personalityTag = cmp.personality.shortLabel,
-                    actionTitle = "Body-blocks an incoming burst.",
-                    actionDetail = "${cmp.callsign} steps across your firing lane, letting ERA plates soak tracers meant for your canopy glass.",
-                    hullDelta = 6,
-                    enemyPressureDelta = 6,
-                    bonusMethodTag = "PROTECTIVE",
-                    accentHex = 0xFF7DA36B
-                )
-                CompanionPersonality.EW_SPECIALIST,
-                CompanionPersonality.FIELD_MEDIC -> AutonomousWingmanCallout(
-                    companionId = cmp.id,
-                    callsign = cmp.callsign,
-                    personalityTag = cmp.personality.shortLabel,
-                    actionTitle = "Relays bunker telemetry.",
-                    actionDetail = "${cmp.callsign} cleans the Bay 2 signal feed and flags enemy heat spikes from the bunker desk.",
-                    enemyPressureDelta = 4,
-                    bonusMethodTag = "CLEAN",
-                    accentHex = 0xFF7DA36B
-                )
-            }
-            callouts.add(callout)
-        }
-        return Triple(callouts, defiant, retreated)
-    }
+    private data class BuiltBeatResult(
+        val beat: StoryBeat,
+        val defiant: List<String>,
+        val retreated: List<String>,
+        val recentActionKeys: Map<String, List<String>>
+    )
 
     private fun appearanceBrokerQuip(appearance: PilotAppearance): String = when (appearance.avatar.trait) {
         AvatarTrait.MASKED ->
@@ -859,18 +747,58 @@ object SortieStoryEngine {
         bossSubs: List<BossSubsystemState>,
         hull: Int,
         heat: Int,
+        ammo: Int,
+        maxAmmo: Int,
         enemyProgress: Int,
+        enemiesDown: Int,
         crisisTriggered: Boolean,
-        activeFlags: Set<String> = ledger.storyFlags
-    ): Triple<StoryBeat, List<String>, List<String>> {
+        activeFlags: Set<String> = ledger.storyFlags,
+        recentActionKeys: Map<String, List<String>> = emptyMap(),
+        lastChoiceId: String? = null,
+        lastChoiceBadge: String? = null,
+        lastChoiceMethods: List<String> = emptyList(),
+        lastChoiceHeatDelta: Int = 0
+    ): BuiltBeatResult {
         val crewNow = activeSquad(ledger)
         val authoredScript = Act1StoryScripts.scriptFor(contract.id)
         if (authoredScript != null && beatIndex in authoredScript.beats.indices) {
             val tmpl = authoredScript.beats[beatIndex]
             val isCombatBeat = !tmpl.kind.isNonCombatScene
-            val (wingmen, def, ret) = if (tmpl.allowWingmanCallouts && isCombatBeat) {
-                buildAutonomousWingmanMoves(ledger, contract, beatIndex, isBossCrisis = false)
-            } else Triple(emptyList(), emptyList(), emptyList())
+            val beatNarration = tmpl.narration(ledger, activeFlags)
+            val beatDialogue = tmpl.dialogueLines(ledger, activeFlags)
+            val squadResult = if (tmpl.allowWingmanCallouts && isCombatBeat) {
+                SquadActionGenerator.generate(
+                    SquadActionGenerator.SquadSituationContext(
+                        ledger = ledger,
+                        contract = contract,
+                        beatId = tmpl.id,
+                        beatIndex = beatIndex,
+                        beatKind = tmpl.kind,
+                        beatTitle = tmpl.title,
+                        locationBanner = tmpl.locationBanner,
+                        narration = beatNarration,
+                        dialogueLines = beatDialogue,
+                        hull = hull,
+                        maxHull = stats.maxHull,
+                        heat = heat,
+                        heatCap = stats.heatCap,
+                        ammo = ammo,
+                        maxAmmo = maxAmmo,
+                        enemyProgress = enemyProgress,
+                        enemiesDown = enemiesDown,
+                        bossSubsystems = bossSubs,
+                        activeFlags = activeFlags,
+                        recentActionKeys = recentActionKeys,
+                        lastChoiceId = lastChoiceId,
+                        lastChoiceBadge = lastChoiceBadge,
+                        lastChoiceMethods = lastChoiceMethods,
+                        lastChoiceHeatDelta = lastChoiceHeatDelta,
+                        isBossCrisis = false
+                    )
+                )
+            } else {
+                SquadActionGenerator.GenerationResult(emptyList(), emptyList(), emptyList(), recentActionKeys)
+            }
             val filteredChoices = tmpl.choices(ledger, activeFlags).filter { ch ->
                 activeFlags.containsAll(ch.requiresFlags) && ch.forbiddenFlags.none { it in activeFlags }
             }
@@ -882,9 +810,9 @@ object SortieStoryEngine {
                 title = tmpl.title,
                 locationBanner = tmpl.locationBanner,
                 stillKey = tmpl.stillKey,
-                narration = tmpl.narration(ledger, activeFlags),
-                dialogueLines = tmpl.dialogueLines(ledger, activeFlags),
-                wingmanActions = wingmen,
+                narration = beatNarration,
+                dialogueLines = beatDialogue,
+                wingmanActions = squadResult.callouts,
                 choices = filteredChoices,
                 sourceBadge = tmpl.sourceBadge,
                 cameraAngle = tmpl.cameraAngle,
@@ -894,7 +822,7 @@ object SortieStoryEngine {
                 patchedInIds = tmpl.patchedInIds?.invoke(ledger) ?: crewNow.map { it.id }.toSet(),
                 privateWithIds = tmpl.privateWithIds?.invoke(ledger) ?: emptySet()
             )
-            return Triple(beat, def, ret)
+            return BuiltBeatResult(beat, squadResult.defiantCallsigns, squadResult.retreatedCallsigns, squadResult.updatedRecentKeys)
         }
 
         val rankWord = if (ledger.reputationTitle.name == "PILOT") "Pilot" else "Burner"
@@ -914,7 +842,41 @@ object SortieStoryEngine {
 
         // BOSS CLIMAX (Act 4F — Fracture Destabilization & Corporate Jamming)
         if (contract.hasBoss && beatIndex == 3) {
-            val (wingmen, def, ret) = buildAutonomousWingmanMoves(ledger, contract, beatIndex, isBossCrisis = true)
+            val bossNarration = "AEGIS-00's amber vents howl open as subterranean spotlights pierce falling dust. Across the ridge, Helios and K-Trust flood the band with broadband jamming to seal the vault—then Bay 2's reserve carrier cuts through the static."
+            val bossDialogue = listOf(
+                StorySpeakerLine("voss", "GUNTHER WEST", "PRIORITY // BROKER", "${ledger.addressForVoss()}. Helios and K-Trust just killed the grid lift relays to bury the Fracture data with us. Priya's burning our backup transponder to hold your shaft open ninety seconds. Break AEGIS-00 before the crust shifts—I'm not leaving my crew down there.", 0xFFD69A3A),
+                StorySpeakerLine("aegis", "AEGIS-00 CORE", "AUTOMATED SENTRY", "[ALERT] Thermal containment breach imminent. Priority target locked on central bay floor.", 0xFFD69A3A, true)
+            )
+            val squadResult = SquadActionGenerator.generate(
+                SquadActionGenerator.SquadSituationContext(
+                    ledger = ledger,
+                    contract = contract,
+                    beatId = "boss_crisis_${contract.id}",
+                    beatIndex = beatIndex,
+                    beatKind = StoryBeatKind.BOSS_CLIMAX,
+                    beatTitle = "CORPORATE JAMMING // CORE 00 LOCK",
+                    locationBanner = contract.sector,
+                    narration = bossNarration,
+                    dialogueLines = bossDialogue,
+                    hull = hull,
+                    maxHull = stats.maxHull,
+                    heat = heat,
+                    heatCap = stats.heatCap,
+                    ammo = ammo,
+                    maxAmmo = maxAmmo,
+                    enemyProgress = enemyProgress,
+                    enemiesDown = enemiesDown,
+                    bossSubsystems = bossSubs,
+                    activeFlags = activeFlags,
+                    recentActionKeys = recentActionKeys,
+                    lastChoiceId = lastChoiceId,
+                    lastChoiceBadge = lastChoiceBadge,
+                    lastChoiceMethods = lastChoiceMethods,
+                    lastChoiceHeatDelta = lastChoiceHeatDelta,
+                    isBossCrisis = true
+                )
+            )
+            val def = squadResult.defiantCallsigns
             val intactSub = bossSubs.firstOrNull { it.intact }
             val beat = StoryBeat(
                 id = "boss_crisis_${contract.id}",
@@ -928,12 +890,9 @@ object SortieStoryEngine {
                 withWingmanCallsign = def.firstOrNull(),
                 commsMode = CommsChannelMode.PRIVATE_ENCRYPTED,
                 privateWithIds = def.mapNotNull { cs -> ledger.roster.firstOrNull { it.callsign == cs }?.id }.toSet(),
-                narration = "AEGIS-00's amber vents howl open as subterranean spotlights pierce falling dust. Across the ridge, Helios and K-Trust flood the band with broadband jamming to seal the vault—then Bay 2's reserve carrier cuts through the static.",
-                dialogueLines = listOf(
-                    StorySpeakerLine("voss", "GUNTHER VOSS", "PRIORITY // BROKER", "${ledger.addressForVoss()}. Helios and K-Trust just killed the grid lift relays to bury the Fracture data with us. Priya's burning our backup transponder to hold your shaft open ninety seconds. Break AEGIS-00 before the crust shifts—I'm not leaving my crew down there.", 0xFFD69A3A),
-                    StorySpeakerLine("aegis", "AEGIS-00 CORE", "AUTOMATED SENTRY", "[ALERT] Thermal containment breach imminent. Priority target locked on central bay floor.", 0xFFD69A3A, true)
-                ),
-                wingmanActions = wingmen,
+                narration = bossNarration,
+                dialogueLines = bossDialogue,
+                wingmanActions = squadResult.callouts,
                 choices = listOf(
                     StoryChoice(
                         id = "boss_crack_rdr", label = "Punch straight at AEGIS-00's Radar / Cooling Vents.",
@@ -942,7 +901,7 @@ object SortieStoryEngine {
                         bossNodeToCrack = intactSub?.code,
                         heatDelta = 22, hullDelta = -12, ammoDelta = -3, enemyProgressDelta = 34,
                         methodTags = listOf("BOLD", "LOYAL"),
-                        replySpeakerId = "voss", replySpeakerName = "GUNTHER VOSS", replyRole = "BROKER // ENCRYPTED",
+                        replySpeakerId = "voss", replySpeakerName = "GUNTHER WEST", replyRole = "BROKER // ENCRYPTED",
                         replyText = "Seal's stabilizing. Good shooting, ${ledger.callsign}—keep the lift lane clear and bring my iron home.",
                         replyAccentHex = 0xFFD69A3A,
                         narrativeOutcome = "Molten sparks roar out of AEGIS-00's vent baffles as the fortress staggers half a step back across shattered rails.",
@@ -955,7 +914,7 @@ object SortieStoryEngine {
                         bossNodeToCrack = bossSubs.lastOrNull { it.intact }?.code,
                         heatDelta = 18, hullDelta = -10, ammoDelta = -4, enemyProgressDelta = 32,
                         methodTags = listOf("RUTHLESS", "BOLD"),
-                        replySpeakerId = "voss", replySpeakerName = "GUNTHER VOSS", replyRole = "BROKER // ENCRYPTED",
+                        replySpeakerId = "voss", replySpeakerName = "GUNTHER WEST", replyRole = "BROKER // ENCRYPTED",
                         replyText = "That's the sound I wanted to hear, ${ledger.callsign}. Hold that floor sixty more seconds and Priya pulls you up.",
                         replyAccentHex = 0xFFD69A3A,
                         narrativeOutcome = "Every barrel screams white smoke across the vault floor. AEGIS-00 drops onto three hydraulic knees, vents choking with steam.",
@@ -968,7 +927,7 @@ object SortieStoryEngine {
                         heatDelta = -22, hullDelta = -4, enemyProgressDelta = 24,
                         methodTags = listOf("CLEAN", "PROTECTIVE"),
                         replySpeakerId = activeSquad(ledger).firstOrNull()?.id ?: "voss",
-                        replySpeakerName = activeSquad(ledger).firstOrNull()?.callsign ?: "GUNTHER VOSS",
+                        replySpeakerName = activeSquad(ledger).firstOrNull()?.callsign ?: "GUNTHER WEST",
                         replyRole = "SQUAD NET",
                         replyText = "Pylon holds! Barrage missed us by five meters—now go!",
                         replyAccentHex = 0xFF7DA36B,
@@ -977,12 +936,11 @@ object SortieStoryEngine {
                     )
                 )
             )
-            return Triple(beat, def, ret)
+            return BuiltBeatResult(beat, squadResult.defiantCallsigns, squadResult.retreatedCallsigns, squadResult.updatedRecentKeys)
         }
 
         // BEAT 0: INSERTION & APPROACH
         if (beatIndex == 0) {
-            val (wingmen, def, ret) = buildAutonomousWingmanMoves(ledger, contract, beatIndex, false)
             val originLine = when (ledger.origin) {
                 Origin.LEASE_BOUND -> "You check the worn brass lease plate bolted beside your throttle—every clean shot trims a notch off Gunther's ledger."
                 Origin.RIM_SCAVENGER -> "Your fingers trace old patch welds along the canopy strut. Rain runs off concrete the exact shade of home."
@@ -993,7 +951,7 @@ object SortieStoryEngine {
                 " ${appearanceBrokerQuip(ledger.appearance)}"
             } else ""
             val dialogue = buildList {
-                add(StorySpeakerLine("voss", "GUNTHER VOSS", "BROKER // ${company.shortCode}", "${ledger.addressForVoss()}, ${company.displayName} is watching telemetry live. ${contract.briefingSummary}$brokerNote", 0xFFD69A3A))
+                add(StorySpeakerLine("voss", "GUNTHER WEST", "BROKER // ${company.shortCode}", "${ledger.addressForVoss()}, ${company.displayName} is watching telemetry live. ${contract.briefingSummary}$brokerNote", 0xFFD69A3A))
                 if (crewLead != null) {
                     val addr = ledger.addressFor(crewLead)
                     val text = when (crewLead.id) {
@@ -1005,21 +963,53 @@ object SortieStoryEngine {
                     add(StorySpeakerLine(crewLead.id, crewLead.callsign, crewLead.personality.shortLabel, text, 0xFF7DA36B))
                 }
             }
+            val insTitle = "${contract.title.uppercase()} // INSERTION"
+            val insLoc = "${contract.sector} · ${company.shortCode}"
+            val insNarration = "Overcast ash-gray air hits the radiator intakes as your ${stats.totalWeight.roundToInt()}T ${ledger.activeMechClass.chassisCode} moves onto ${contract.biome.lowercase()}. $originLine"
+            val squadResult = SquadActionGenerator.generate(
+                SquadActionGenerator.SquadSituationContext(
+                    ledger = ledger,
+                    contract = contract,
+                    beatId = "ins_${contract.id}",
+                    beatIndex = 0,
+                    beatKind = StoryBeatKind.INSERTION,
+                    beatTitle = insTitle,
+                    locationBanner = insLoc,
+                    narration = insNarration,
+                    dialogueLines = dialogue,
+                    hull = hull,
+                    maxHull = stats.maxHull,
+                    heat = heat,
+                    heatCap = stats.heatCap,
+                    ammo = ammo,
+                    maxAmmo = maxAmmo,
+                    enemyProgress = enemyProgress,
+                    enemiesDown = enemiesDown,
+                    bossSubsystems = bossSubs,
+                    activeFlags = activeFlags,
+                    recentActionKeys = recentActionKeys,
+                    lastChoiceId = lastChoiceId,
+                    lastChoiceBadge = lastChoiceBadge,
+                    lastChoiceMethods = lastChoiceMethods,
+                    lastChoiceHeatDelta = lastChoiceHeatDelta,
+                    isBossCrisis = false
+                )
+            )
             val beat = StoryBeat(
                 id = "ins_${contract.id}",
                 beatIndex = 0,
                 totalBeats = totalBeats,
                 kind = StoryBeatKind.INSERTION,
-                title = "${contract.title.uppercase()} // DROP-IN",
-                locationBanner = "${contract.sector} · ${company.shortCode}",
+                title = insTitle,
+                locationBanner = insLoc,
                 stillKey = if (contract.hasBoss && !withWingman) StoryStillKey.BOSS_VAULT else envSquadStill,
                 cameraAngle = if (withWingman) CameraAngle.LOW_FLANK_SQUAD else CameraAngle.WIDE_APPROACH,
                 withWingmanCallsign = wingmanLeadCallsign,
                 commsMode = CommsChannelMode.VOSS_PATCHED,
                 patchedInIds = crewNow.map { it.id }.toSet(),
-                narration = "Overcast ash-gray air hits the radiator intakes as your ${stats.totalWeight.roundToInt()}T ${ledger.activeMechClass.chassisCode} drops onto ${contract.biome.lowercase()}. $originLine",
+                narration = insNarration,
                 dialogueLines = dialogue,
-                wingmanActions = emptyList(),
+                wingmanActions = squadResult.callouts,
                 choices = listOf(
                     StoryChoice(
                         id = "ins_push", label = "Push hard through the main lane with $primaryName ready.",
@@ -1030,7 +1020,7 @@ object SortieStoryEngine {
                         methodTags = listOf("FAST", "BOLD"),
                         narrativeOutcome = "Hydraulic feet hammer puddles aside. Your opening burst pins down enemy scouts before their spotters fully unmask.",
                         replySpeakerId = crewLead?.id ?: "voss",
-                        replySpeakerName = crewLead?.callsign ?: "GUNTHER VOSS",
+                        replySpeakerName = crewLead?.callsign ?: "GUNTHER WEST",
                         replyRole = "NET CHECK",
                         replyText = "Loud entry—they didn't expect us pushing this fast!",
                         replyAccentHex = 0xFFD69A3A,
@@ -1045,7 +1035,7 @@ object SortieStoryEngine {
                         methodTags = listOf("CLEAN", "DISCIPLINED"),
                         narrativeOutcome = "Your ballistic glass sweeps dark ledges calmly. A warning chirp catches two fiber-optic drones mid-launch and shreds both in smoke.",
                         replySpeakerId = "voss",
-                        replySpeakerName = "GUNTHER VOSS",
+                        replySpeakerName = "GUNTHER WEST",
                         replyRole = "BROKER // OPS",
                         replyText = "Acceptable discipline. ${company.shortCode} prefers clean barrels over heroics.",
                         replyAccentHex = 0xFF7DA36B,
@@ -1060,19 +1050,18 @@ object SortieStoryEngine {
                         methodTags = listOf("COLLATERAL", "RUTHLESS"),
                         narrativeOutcome = "Rebar explodes outward in orange flash and gray ash, collapsing the forward sentry blind before the enemy even finishes radioing.",
                         replySpeakerId = crewLead?.id ?: "voss",
-                        replySpeakerName = crewLead?.callsign ?: "GUNTHER VOSS",
+                        replySpeakerName = crewLead?.callsign ?: "GUNTHER WEST",
                         replyRole = "OPS",
                         replyText = "Well—nobody's hiding behind that wall anymore.",
                         replyAccentHex = 0xFFB85B37
                     )
                 )
             )
-            return Triple(beat, def, ret)
+            return BuiltBeatResult(beat, squadResult.defiantCallsigns, squadResult.retreatedCallsigns, squadResult.updatedRecentKeys)
         }
 
         // BEAT 1: MID-FIGHT COMMS & RIVAL EXCHANGE (NON-REPEATING!)
         if (beatIndex == 1) {
-            val (wingmen, def, ret) = buildAutonomousWingmanMoves(ledger, contract, beatIndex, false)
             val eligible = rivalExchangeBank.filter { it.id !in usedIds }
             val chosen = eligible.firstOrNull { it.act == contract.act && it.rivalKey == contract.rivalCallsign }
                 ?: eligible.firstOrNull { it.act == contract.act }
@@ -1081,29 +1070,111 @@ object SortieStoryEngine {
                 ?: rivalExchangeBank.random()
 
             val isPrivateReveal = chosen.id == "rv_ash_3f" || chosen.id == "rv_ash_1f"
+            val beatNarration = chosen.narration + appearanceRivalRemark(ledger.appearance, contract.rivalCallsign)
+            val beatDialogue = chosen.lines(ledger.callsign, rankWord, contract)
+            val beatLoc = "${contract.sector} // ${cockpitBrand.shortCode} COCKPIT"
+            val squadResult = SquadActionGenerator.generate(
+                SquadActionGenerator.SquadSituationContext(
+                    ledger = ledger,
+                    contract = contract,
+                    beatId = chosen.id,
+                    beatIndex = 1,
+                    beatKind = StoryBeatKind.COMMS_EXCHANGE,
+                    beatTitle = chosen.title,
+                    locationBanner = beatLoc,
+                    narration = beatNarration,
+                    dialogueLines = beatDialogue,
+                    hull = hull,
+                    maxHull = stats.maxHull,
+                    heat = heat,
+                    heatCap = stats.heatCap,
+                    ammo = ammo,
+                    maxAmmo = maxAmmo,
+                    enemyProgress = enemyProgress,
+                    enemiesDown = enemiesDown,
+                    bossSubsystems = bossSubs,
+                    activeFlags = activeFlags,
+                    recentActionKeys = recentActionKeys,
+                    lastChoiceId = lastChoiceId,
+                    lastChoiceBadge = lastChoiceBadge,
+                    lastChoiceMethods = lastChoiceMethods,
+                    lastChoiceHeatDelta = lastChoiceHeatDelta,
+                    isBossCrisis = false
+                )
+            )
             val beat = StoryBeat(
                 id = chosen.id,
                 beatIndex = 1,
                 totalBeats = totalBeats,
                 kind = StoryBeatKind.COMMS_EXCHANGE,
                 title = chosen.title,
-                locationBanner = "${contract.sector} // ${cockpitBrand.shortCode} COCKPIT",
+                locationBanner = beatLoc,
                 stillKey = cockpitStill,
                 cameraAngle = CameraAngle.COCKPIT_POV,
                 withWingmanCallsign = null,
                 commsMode = if (isPrivateReveal) CommsChannelMode.PRIVATE_ENCRYPTED else CommsChannelMode.OPEN_PROXIMITY,
                 privateWithIds = if (isPrivateReveal) emptySet() else crewNow.map { it.id }.toSet(),
-                narration = chosen.narration + appearanceRivalRemark(ledger.appearance, contract.rivalCallsign),
-                dialogueLines = chosen.lines(ledger.callsign, rankWord, contract),
-                wingmanActions = wingmen,
+                narration = beatNarration,
+                dialogueLines = beatDialogue,
+                wingmanActions = squadResult.callouts,
                 choices = chosen.choices(ledger.callsign, rankWord, contract.rivalCallsign)
             )
-            return Triple(beat, def, ret)
+            return BuiltBeatResult(beat, squadResult.defiantCallsigns, squadResult.retreatedCallsigns, squadResult.updatedRecentKeys)
         }
 
         // BEAT 2: ESCALATION / FINAL PUSH (OR PRE-CLIMAX FOR BOSS)
-        val (wingmen, def, ret) = buildAutonomousWingmanMoves(ledger, contract, beatIndex, false)
         val finalPush = !contract.hasBoss || beatIndex >= totalBeats - 1
+        val beatKind = if (finalPush) StoryBeatKind.AFTERMATH else StoryBeatKind.ESCALATION
+        val beatTitle = if (finalPush) "KILL-BOX RESOLUTION" else "CONTACT ESCALATION"
+        val beatLoc = "${contract.sector} · HEAT $heat/${stats.heatCap}"
+        val beatNarration = when {
+            contract.hasBoss && finalPush -> "AEGIS-00's main cooling shroud cracks wide with a shrieking hiss of white steam. One clean strike ends this vault—and decides whether you walk out whole."
+            finalPush -> "Smoke hangs thick across shattered concrete. ${contract.rivalCallsign}'s remaining frame staggers into the open with its left shoulder smoking amber. Your crew holds their breath on the net."
+            else -> "Return fire hammers your glacis plate, rattling loose rivets inside the cab. Enemy reinforcements peel out behind the gantry pillars."
+        }
+        val beatDialogue = listOf(
+            StorySpeakerLine(
+                speakerId = if (contract.hasBoss) "aegis" else "rival",
+                speakerName = contract.rivalCallsign,
+                roleLabel = if (contract.hasBoss) "CORE // CRITICAL" else "HOSTILE // DAMAGED",
+                text = if (contract.hasBoss) {
+                    "[CRITICAL] Primary containment dropping. Seal capacitor: 96%."
+                } else {
+                    "Hydraulic pressure dropping—! Finish it if you've got the iron, ${ledger.callsign}!"
+                },
+                accentHex = 0xFFB84537,
+                isEnemy = true
+            )
+        )
+        val squadResult = SquadActionGenerator.generate(
+            SquadActionGenerator.SquadSituationContext(
+                ledger = ledger,
+                contract = contract,
+                beatId = "esc_${contract.id}_$beatIndex",
+                beatIndex = beatIndex,
+                beatKind = beatKind,
+                beatTitle = beatTitle,
+                locationBanner = beatLoc,
+                narration = beatNarration,
+                dialogueLines = beatDialogue,
+                hull = hull,
+                maxHull = stats.maxHull,
+                heat = heat,
+                heatCap = stats.heatCap,
+                ammo = ammo,
+                maxAmmo = maxAmmo,
+                enemyProgress = enemyProgress,
+                enemiesDown = enemiesDown,
+                bossSubsystems = bossSubs,
+                activeFlags = activeFlags,
+                recentActionKeys = recentActionKeys,
+                lastChoiceId = lastChoiceId,
+                lastChoiceBadge = lastChoiceBadge,
+                lastChoiceMethods = lastChoiceMethods,
+                lastChoiceHeatDelta = lastChoiceHeatDelta,
+                isBossCrisis = false
+            )
+        )
         val beatStill = when {
             contract.hasBoss && finalPush -> StoryStillKey.BOSS_VAULT
             heavilyDamaged && !finalPush -> cockpitStill
@@ -1120,34 +1191,17 @@ object SortieStoryEngine {
             id = "esc_${contract.id}_$beatIndex",
             beatIndex = beatIndex,
             totalBeats = totalBeats,
-            kind = if (finalPush) StoryBeatKind.AFTERMATH else StoryBeatKind.ESCALATION,
-            title = if (finalPush) "KILL-BOX RESOLUTION" else "CONTACT ESCALATION",
-            locationBanner = "${contract.sector} · HEAT $heat/${stats.heatCap}",
+            kind = beatKind,
+            title = beatTitle,
+            locationBanner = beatLoc,
             stillKey = beatStill,
             cameraAngle = beatAngle,
             withWingmanCallsign = if (beatStill == envSquadStill) wingmanLeadCallsign else null,
             commsMode = CommsChannelMode.OPEN_PROXIMITY,
             patchedInIds = crewNow.map { it.id }.toSet(),
-            narration = when {
-                contract.hasBoss && finalPush -> "AEGIS-00's main cooling shroud cracks wide with a shrieking hiss of white steam. One clean strike ends this vault—and decides whether you walk out whole."
-                finalPush -> "Smoke hangs thick across shattered concrete. ${contract.rivalCallsign}'s remaining frame staggers into the open with its left shoulder smoking amber. Your crew holds their breath on the net."
-                else -> "Return fire hammers your glacis plate, rattling loose rivets inside the cab. Enemy reinforcements peel out behind the gantry pillars."
-            },
-            dialogueLines = listOf(
-                StorySpeakerLine(
-                    speakerId = if (contract.hasBoss) "aegis" else "rival",
-                    speakerName = contract.rivalCallsign,
-                    roleLabel = if (contract.hasBoss) "CORE // CRITICAL" else "HOSTILE // DAMAGED",
-                    text = if (contract.hasBoss) {
-                        "[CRITICAL] Primary containment dropping. Seal capacitor: 96%."
-                    } else {
-                        "Hydraulic pressure dropping—! Finish it if you've got the iron, ${ledger.callsign}!"
-                    },
-                    accentHex = 0xFFB84537,
-                    isEnemy = true
-                )
-            ),
-            wingmanActions = wingmen,
+            narration = beatNarration,
+            dialogueLines = beatDialogue,
+            wingmanActions = squadResult.callouts,
             choices = buildList {
                 add(
                     StoryChoice(
@@ -1156,7 +1210,7 @@ object SortieStoryEngine {
                         actionBadge = "FINISH", sfx = SfxEvent.AUTOCANNON,
                         heatDelta = 10, ammoDelta = -2, hullDelta = -4, enemyProgressDelta = 38,
                         methodTags = listOf("CLEAN", "DISCIPLINED"),
-                        replySpeakerId = "voss", replySpeakerName = "GUNTHER VOSS", replyRole = "BROKER // OPS",
+                        replySpeakerId = "voss", replySpeakerName = "GUNTHER WEST", replyRole = "BROKER // OPS",
                         replyText = "Target flatlined. Recovery rig moving onto the perimeter.",
                         replyAccentHex = 0xFF7DA36B,
                         narrativeOutcome = "Three measured rounds punch through the cockpit strut, dropping the enemy frame cold into mud.",
@@ -1170,7 +1224,7 @@ object SortieStoryEngine {
                         actionBadge = "OVERKILL", sfx = if (ledger.activeMechClass == MechClass.SCOUT) SfxEvent.PILE_SPIKE else SfxEvent.EXPLOSION,
                         heatDelta = 24, ammoDelta = -3, hullDelta = -2, enemyProgressDelta = 46,
                         methodTags = listOf("RUTHLESS", "COLLATERAL"),
-                        replySpeakerId = "voss", replySpeakerName = "GUNTHER VOSS", replyRole = "BROKER // OPS",
+                        replySpeakerId = "voss", replySpeakerName = "GUNTHER WEST", replyRole = "BROKER // OPS",
                         replyText = "Sloppy blast radius—but effective. Remind me not to park downwind.",
                         replyAccentHex = 0xFFD69A3A,
                         narrativeOutcome = "Shockwave rips rain sideways across twenty meters of concrete. Nothing left standing moves.",
@@ -1180,8 +1234,8 @@ object SortieStoryEngine {
                 if (hull < stats.maxHull * 0.45f) {
                     add(
                         StoryChoice(
-                            id = "fin_eject", label = "Pull the yellow EJECT handle — live to fight another drop.",
-                            subtext = "Abandon frame · Survives drop, heavy tow fee",
+                            id = "fin_eject", label = "Pull the yellow EJECT handle — live to fight another sortie.",
+                            subtext = "Abandon frame · Survives sortie, heavy tow fee",
                             actionBadge = "EJECT", sfx = SfxEvent.EXPLOSION,
                             triggersEject = true,
                             methodTags = listOf("ABORT"),
@@ -1191,7 +1245,7 @@ object SortieStoryEngine {
                 }
             }
         )
-        return Triple(beat, def, ret)
+        return BuiltBeatResult(beat, squadResult.defiantCallsigns, squadResult.retreatedCallsigns, squadResult.updatedRecentKeys)
     }
 
     /**
@@ -1267,7 +1321,7 @@ object SortieStoryEngine {
             "RUTHLESS" in story.methodTags && company == CompanyClient.IRONWAY ->
                 "Ironway doesn't weep over dented freight rails. They just asked if your crew wants another rush clear next week."
             else ->
-                "${company.displayName} logged the drop under standard terms. How we handle the next few jobs decides whether they stay warm or turn cold."
+                "${company.displayName} logged the sortie under standard terms. How we handle the next few jobs decides whether they stay warm or turn cold."
         }
 
         // Multi-speaker War Room table debate reacting to the crew & method!
@@ -1275,7 +1329,7 @@ object SortieStoryEngine {
         tableLines.add(
             StorySpeakerLine(
                 speakerId = "voss",
-                speakerName = "GUNTHER VOSS",
+                speakerName = "GUNTHER WEST",
                 roleLabel = "BROKER // WAR ROOM",
                 text = when {
                     story.crisisEscalationTriggered -> "Seal light is solid green above Oakhaven, ${ledger.addressForVoss()}. Helios just slid a buyout offer under our door and the ledger's still bleeding. Sit down—Bay 2's future gets decided at this table."
@@ -1367,7 +1421,7 @@ object SortieStoryEngine {
                     pilotScoreDelta = 4,
                     vossTrustDelta = 2,
                     replySpeakerId = squad.firstOrNull()?.id ?: "voss",
-                    replySpeakerName = squad.firstOrNull()?.callsign ?: "GUNTHER VOSS",
+                    replySpeakerName = squad.firstOrNull()?.callsign ?: "GUNTHER WEST",
                     replyRole = "WAR ROOM",
                     replyText = if (squad.firstOrNull()?.id == "cmp_kestrel") {
                         "Careful saying things like that, ${ledger.addressFor(squad.firstOrNull())}—you'll make me stay off solo runs for good."
@@ -1389,7 +1443,7 @@ object SortieStoryEngine {
                     vossTrustDelta = 5,
                     pilotScoreDelta = 2,
                     replySpeakerId = "voss",
-                    replySpeakerName = "GUNTHER VOSS",
+                    replySpeakerName = "GUNTHER WEST",
                     replyRole = "BROKER",
                     replyText = "Good. Finally someone at this table understands how invoices keep the lights on.",
                     replyAccentHex = 0xFFD69A3A
@@ -1401,7 +1455,7 @@ object SortieStoryEngine {
                     label = if (story.clueDiscovered != null) {
                         "\"Slide the encrypted pull onto the table, Gunther. What aren't you telling us?\""
                     } else {
-                        "\"Don't sell us blind next drop, Gunther. I want full client intel.\""
+                        "\"Don't sell us blind next sortie, Gunther. I want full client intel.\""
                     },
                     subtext = "Challenge Gunther in front of the squad",
                     actionBadge = "CHALLENGE",
@@ -1412,7 +1466,7 @@ object SortieStoryEngine {
                     targetCompanionId = "cmp_hale",
                     companionRespectDelta = 5,
                     replySpeakerId = "voss",
-                    replySpeakerName = "GUNTHER VOSS",
+                    replySpeakerName = "GUNTHER WEST",
                     replyRole = "BROKER // TENSE",
                     replyText = "...Bold tone for a lease pilot. Fine. Next brief hits the table unedited. Now get out of my war room.",
                     replyAccentHex = 0xFFB85B37

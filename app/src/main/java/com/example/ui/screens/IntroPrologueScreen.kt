@@ -19,6 +19,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -73,7 +74,9 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.domain.Origin
 import com.example.ui.components.BunkerImage
+import com.example.ui.components.FittedStill
 import com.example.ui.components.HazardStripeRule
+import com.example.ui.components.rememberIsPortraitDrawable
 import com.example.ui.theme.AmberTelemetry
 import com.example.ui.theme.AmberTint
 import com.example.ui.theme.BunkerObsidian
@@ -136,10 +139,10 @@ private fun buildPrologueSlides(origin: Origin): List<PrologueSlide> {
         ),
         PrologueSlide(
             title = "BAY 2",
-            headerTag = "VOSS BROKERAGE // ARRIVAL",
+            headerTag = "WEST BROKERAGE // ARRIVAL",
             backgroundRes = R.drawable.img_scene_war_room,
             imageDescription = "Bay 2 War Room lit by amber table lamps and wet concrete",
-            body = "You step off the rain-slicked siding into Bay 2. Overhead sodium lamps buzz against corrugated iron. The air smells of cold axle grease, wet concrete, and cheap tobacco drifting from the med-bay doorway where a former army medic everyone calls Doc leans with a dented tin mug. In the corner, Priya Nair's three green CRTs hiss with Rimline static. Sgt. Marcus Hale watches you cross the deck without a word; Talia 'Vex' Kora already has fifty credits riding on how long you last. Inside the War Room, Gunther Voss taps an amber map with a chewed pen. Your first drop leaves in an hour."
+            body = "You step off the rain-slicked siding into Bay 2. Overhead sodium lamps buzz against corrugated iron. The air smells of cold axle grease, wet concrete, and cheap tobacco drifting from the med-bay doorway where a former army medic everyone calls Doc leans with a dented tin mug. In the corner, Priya Nair's three green CRTs hiss with Rimline static. Sgt. John Rossi watches you cross the deck without a word; Teague \"Tig\" already has fifty credits riding on how long you last. Inside the War Room, Gunther West taps an amber map with a chewed pen. Your first sortie leaves in an hour."
         )
     )
 }
@@ -192,7 +195,9 @@ fun IntroPrologueScreen(
         label = "prologue_pan_x"
     )
 
-    Box(
+    val isPortraitSlide = rememberIsPortraitDrawable(currentSlide.backgroundRes)
+
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(VoidCoal)
@@ -208,18 +213,33 @@ fun IntroPrologueScreen(
             label = "prologue_bg_transition",
             modifier = Modifier.fillMaxSize()
         ) { bgRes ->
-            BunkerImage(
-                resId = bgRes,
-                contentDescription = currentSlide.imageDescription,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        scaleX = slowScale
-                        scaleY = slowScale
-                        translationX = slowPanX
-                    }
-            )
+            val bgIsPortrait = rememberIsPortraitDrawable(bgRes)
+            val driftLayer = Modifier.graphicsLayer {
+                scaleX = slowScale
+                scaleY = slowScale
+                translationX = slowPanX
+            }
+            if (bgIsPortrait) {
+                BunkerImage(
+                    resId = bgRes,
+                    contentDescription = currentSlide.imageDescription,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(driftLayer)
+                )
+            } else {
+                FittedStill(
+                    resId = bgRes,
+                    contentDescription = currentSlide.imageDescription,
+                    modifier = Modifier.fillMaxSize(),
+                    backdropModifier = driftLayer,
+                    foregroundAlignment = Alignment.TopCenter,
+                    imageModifier = Modifier
+                        .fillMaxWidth()
+                        .height(maxHeight * 0.45f)
+                )
+            }
         }
 
         // 2. Dark industrial vignette + vertical reading scrim
@@ -227,13 +247,23 @@ fun IntroPrologueScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    Brush.verticalGradient(
-                        0.00f to VoidCoal.copy(alpha = 0.78f),
-                        0.18f to VoidCoal.copy(alpha = 0.30f),
-                        0.42f to VoidCoal.copy(alpha = 0.44f),
-                        0.62f to VoidCoal.copy(alpha = 0.86f),
-                        1.00f to VoidCoal.copy(alpha = 0.97f)
-                    )
+                    if (isPortraitSlide) {
+                        Brush.verticalGradient(
+                            0.00f to VoidCoal.copy(alpha = 0.78f),
+                            0.18f to VoidCoal.copy(alpha = 0.30f),
+                            0.42f to VoidCoal.copy(alpha = 0.44f),
+                            0.62f to VoidCoal.copy(alpha = 0.86f),
+                            1.00f to VoidCoal.copy(alpha = 0.97f)
+                        )
+                    } else {
+                        Brush.verticalGradient(
+                            0.00f to VoidCoal.copy(alpha = 0.58f),
+                            0.14f to VoidCoal.copy(alpha = 0.08f),
+                            0.42f to VoidCoal.copy(alpha = 0.16f),
+                            0.58f to VoidCoal.copy(alpha = 0.86f),
+                            1.00f to VoidCoal.copy(alpha = 0.97f)
+                        )
+                    }
                 )
         )
 

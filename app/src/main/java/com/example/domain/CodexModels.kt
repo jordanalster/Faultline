@@ -50,9 +50,9 @@ object CodexCatalog {
         CodexEntry(
             id = "codex_bay2",
             category = CodexCategory.WORLD,
-            title = "Bay 2 (Voss Brokerage)",
+            title = "Bay 2 (West Brokerage)",
             subtitle = "INDEPENDENT STABLE // RIMLINE",
-            body = "A leaking corrugated-iron hangar bolted into a disused ore siding. Four gantry stalls, a humming amber map table, a med-bay that smells of bleach and rye, and an EW console held together with electrical tape. Bay 2 survives on thin margins, borrowed parts, and Gunther Voss's stubborn refusal to fold under a corporate banner.",
+            body = "A leaking corrugated-iron hangar bolted into a disused ore siding. Four gantry stalls, a humming amber map table, a med-bay that smells of bleach and rye, and an EW console held together with electrical tape. Bay 2 survives on thin margins, borrowed parts, and Gunther West's stubborn refusal to fold under a corporate banner.",
             starterUnlocked = true
         ),
         CodexEntry(
@@ -60,7 +60,7 @@ object CodexCatalog {
             category = CodexCategory.WORLD,
             title = "Kestrel Ridge",
             subtitle = "REGULAR ARMY ARCHIVE // REDACTED",
-            body = "A mud-choked holding action six winters ago where a regular-army mech platoon was ordered to hold a collapsing rail berm without air cover or relief. Sgt. Marcus Hale walked off the ridge with half a burn-scarred forearm. His platoon medic, Damien Woods—now called Doc—spent fourteen hours working under tarps in freezing sleet. Neither man talks about who signed the withdrawal order.",
+            body = "A mud-choked holding action six winters ago where a regular-army mech platoon was ordered to hold a collapsing rail berm without air cover or relief. Sgt. John Rossi walked off the ridge with half a burn-scarred forearm. His platoon medic, Damien Woods—now called Doc—spent fourteen hours working under tarps in freezing sleet. Neither man talks about who signed the withdrawal order.",
             unlockContractId = "act1_a_viaduct"
         ),
         CodexEntry(
@@ -136,7 +136,7 @@ object CodexCatalog {
         CodexEntry(
             id = "codex_gunther",
             category = CodexCategory.DOSSIERS,
-            title = "Gunther Voss",
+            title = "Gunther West",
             subtitle = "BROKER // BAY 2",
             body = "Exhausted, ink-stained, and brutally honest about the ledger. Gunther doesn't sell speeches about glory—he counts fuel drums, hydraulic seals, and repair margins so Bay 2's lights stay on another week. Whatever ugly math he puts on the War Room table, he puts it face-up.",
             starterUnlocked = true
@@ -144,7 +144,7 @@ object CodexCatalog {
         CodexEntry(
             id = "codex_hale",
             category = CodexCategory.DOSSIERS,
-            title = "Sgt. Marcus Hale (HALE-02)",
+            title = "Sgt. John Rossi (ROSSI-02)",
             subtitle = "ASSAULT // LANCE NCO",
             body = "Twelve years holding bridgeheads and watching fresh hires die from sloppy habits. Quiet, worn-down, and allergic to wasted motion. He and Doc rarely share a room without trading barbs—and neither would trust anyone else to pull them out of a burning hull.",
             starterUnlocked = true
@@ -152,7 +152,7 @@ object CodexCatalog {
         CodexEntry(
             id = "codex_vex",
             category = CodexCategory.DOSSIERS,
-            title = "Talia \"Vex\" Kora (VEX-09)",
+            title = "Teague \"Tig\" (TIG-09)",
             subtitle = "SCOUT // FLANKER",
             body = "Sharp, coiled, and tired in a way nobody her age should be. She hides raw nerves behind dry gallows humor and flies a scarred reverse-joint Scout with half its warning lamps taped over because she'd rather die fast on her own terms than rot under a corporate lease.",
             starterUnlocked = true
@@ -170,7 +170,7 @@ object CodexCatalog {
             category = CodexCategory.DOSSIERS,
             title = "Doc",
             subtitle = "BAY MEDIC // FORMER REGULAR ARMY",
-            body = "Faded F.A.M.E. ink on the right side of his neck, a pack of cheap cigarettes in his coat, and rye in his tin mug when the bay is quiet. Off-duty he's dry comic relief who needles Hale just to watch his jaw tighten; the second someone comes down the gantry bleeding or shaking, the jokes vanish and his hands don't twitch a millimeter.",
+            body = "Faded F.A.M.E. ink on the right side of his neck, a pack of cheap cigarettes in his coat, and rye in his tin mug when the bay is quiet. Off-duty he's dry comic relief who needles Rossi just to watch his jaw tighten; the second someone comes down the gantry bleeding or shaking, the jokes vanish and his hands don't twitch a millimeter.",
             starterUnlocked = true
         ),
         CodexEntry(

@@ -67,6 +67,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+import com.example.domain.ActiveSortiePhase
+import com.example.domain.ActiveSortieSnapshot
 import com.example.domain.ShopCatalog
 import com.example.domain.ShopEconomyState
 import com.example.domain.ShopPartCategory
@@ -79,6 +81,9 @@ import com.example.domain.WarRoomLogEntry
 import com.example.simulation.CrewAttitudeEngine
 import com.example.simulation.ShopEconomyEngine
 import com.example.simulation.SortieStoryEngine
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
 
 sealed interface AppScreen {
     data object StartMenu : AppScreen
@@ -162,6 +167,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _bayBanter = MutableStateFlow<Pair<String, String>?>(null)
     val bayBanter: StateFlow<Pair<String, String>?> = _bayBanter.asStateFlow()
 
+    private val _bayBanterHistory = MutableStateFlow<List<Pair<String, String>>>(emptyList())
+    val bayBanterHistory: StateFlow<List<Pair<String, String>>> = _bayBanterHistory.asStateFlow()
+
+    private val _saveFlashTick = MutableStateFlow(0L)
+    val saveFlashTick: StateFlow<Long> = _saveFlashTick.asStateFlow()
+
+    private val _resumingCheckpointBanner = MutableStateFlow(false)
+    val resumingCheckpointBanner: StateFlow<Boolean> = _resumingCheckpointBanner.asStateFlow()
+
     private val _storyState = MutableStateFlow<SortieStoryState?>(null)
     val storyState: StateFlow<SortieStoryState?> = _storyState.asStateFlow()
 
@@ -188,6 +202,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var simJob: Job? = null
     private var banterJob: Job? = null
+    private var resumeBannerJob: Job? = null
+    private var lastSaveFlashEmittedMs: Long = 0L
 
     private var firebaseAvailable: Boolean = false
 
@@ -223,12 +239,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         banterJob?.cancel()
         banterJob = viewModelScope.launch {
             var idx = 0
-            while (true) {
-                delay(11_000L)
-                if (_screen.value == AppScreen.Hangar) {
-                    val line = HangarBanter.LINES[idx % HangarBanter.LINES.size]
-                    _bayBanter.value = line.speaker to line.text
-                    idx++
+            _screen.collectLatest { currentScreen ->
+                if (currentScreen == AppScreen.Hangar) {
+                    while (true) {
+                        val line = HangarBanter.LINES[idx % HangarBanter.LINES.size]
+                        idx++
+                        val pair = line.speaker to line.text
+                        _bayBanter.value = pair
+                        _bayBanterHistory.update { prev ->
+                            if (prev.firstOrNull() == pair) prev else (listOf(pair) + prev).take(8)
+                        }
+                        val holdMs = (4_000L + line.text.length * 55L).coerceIn(8_000L, 18_000L)
+                        delay(holdMs)
+                    }
                 }
             }
         }
@@ -262,24 +285,73 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { _saveSlots.value = repo.listSaveSummaries() }
     }
 
+    private fun showResumingCheckpointBanner() {
+        resumeBannerJob?.cancel()
+        _resumingCheckpointBanner.value = true
+        resumeBannerJob = viewModelScope.launch {
+            delay(2_500L)
+            _resumingCheckpointBanner.value = false
+        }
+    }
+
+    private fun openLoadedCampaign(loaded: CampaignLedger) {
+        val ready = if (loaded.shopEconomy == null) {
+            loaded.copy(shopEconomy = ShopEconomyEngine.initializeEconomy(loaded))
+        } else loaded
+        _ledger.value = ready
+        _preSortieSpeakerId.value = "voss"
+        _companionScene.value = null
+        _companionReply.value = null
+        _showIntroPrologue.value = false
+
+        val snap = ready.activeSortie
+        val validContract = snap != null && CatalogData.CONTRACTS.any { it.id == snap.contractId }
+        if (!ready.permadied && snap != null && validContract) {
+            _storyState.value = snap.storyState
+            showResumingCheckpointBanner()
+            if (snap.phase == ActiveSortiePhase.WAR_ROOM && snap.warRoomDebrief != null) {
+                _warRoomState.value = snap.warRoomDebrief
+                audio.criticalTension = false
+                audio.setTrack(MusicTrack.WAR_ROOM)
+                _screen.value = AppScreen.WarRoom
+            } else {
+                _warRoomState.value = null
+                val st = snap.storyState
+                audio.criticalTension = !st.finished && !st.currentBeat.kind.isNonCombatScene && st.hull < st.maxHull * 0.45f
+                audio.setTrack(
+                    when {
+                        st.finished -> MusicTrack.WAR_ROOM
+                        st.currentBeat.kind == StoryBeatKind.COMMS_EXCHANGE || st.currentBeat.kind.isNonCombatScene -> MusicTrack.CONVERSATION
+                        else -> actTrackFor(st.contract)
+                    }
+                )
+                _screen.value = AppScreen.SortieStory
+            }
+        } else {
+            _storyState.value = null
+            _warRoomState.value = null
+            audio.criticalTension = false
+            audio.setTrack(MusicTrack.HANGAR)
+            _screen.value = AppScreen.Hangar
+            refreshBriefing()
+        }
+    }
+
     fun resumeGame() {
         audio.play(SfxEvent.EQUIP_CLUNK, 0.65f)
         viewModelScope.launch {
             val summaries = repo.listSaveSummaries()
             _saveSlots.value = summaries
             val latest = summaries.firstOrNull { !it.permadied } ?: summaries.firstOrNull()
-            if (latest != null) {
-                val loaded = repo.loadSlot(latest.slotId)
-                if (loaded != null) {
-                    _ledger.value = if (loaded.shopEconomy == null) {
-                        loaded.copy(shopEconomy = ShopEconomyEngine.initializeEconomy(loaded))
-                    } else loaded
-                }
+            val loaded = latest?.let { repo.loadSlot(it.slotId) }
+            if (loaded != null) {
+                openLoadedCampaign(loaded)
+            } else {
+                _showIntroPrologue.value = false
+                audio.setTrack(MusicTrack.HANGAR)
+                _screen.value = AppScreen.Hangar
+                refreshBriefing()
             }
-            _showIntroPrologue.value = false
-            audio.setTrack(MusicTrack.HANGAR)
-            _screen.value = AppScreen.Hangar
-            refreshBriefing()
         }
     }
 
@@ -287,20 +359,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         audio.play(SfxEvent.EQUIP_CLUNK, 0.65f)
         viewModelScope.launch {
             val loaded = repo.loadSlot(slotId) ?: return@launch
-            val ready = if (loaded.shopEconomy == null) {
-                loaded.copy(shopEconomy = ShopEconomyEngine.initializeEconomy(loaded)).also {
-                    repo.saveHangarCampaign(it)
-                }
-            } else loaded
-            _ledger.value = ready
-            _preSortieSpeakerId.value = "voss"
-            _companionScene.value = null
-            _companionReply.value = null
             _saveSlots.value = repo.listSaveSummaries()
-            _showIntroPrologue.value = false
-            audio.setTrack(MusicTrack.HANGAR)
-            _screen.value = AppScreen.Hangar
-            refreshBriefing()
+            openLoadedCampaign(loaded)
         }
     }
 
@@ -461,27 +521,150 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _dmLoading.value = true
             _dmError.value = null
+            val currentLedger = _ledger.value
+            val contract = currentContract()
             try {
-                _dmMessage.value = dmRepo.generateBriefing(_ledger.value, currentContract())
+                _dmMessage.value = dmRepo.generateBriefing(currentLedger, contract)
             } catch (e: TimeoutCancellationException) {
-                Log.e("MainViewModel", "Gemini briefing timed out", e)
-                _dmError.value = "Comms link timed out. Retry live Gemini or switch to local script."
+                Log.w("MainViewModel", "Live briefing timed out; using local script fallback", e)
+                _dmMessage.value = localFallbackDm.generateBriefing(currentLedger, contract)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e("MainViewModel", "Gemini briefing failed", e)
-                _dmError.value = e.localizedMessage ?: "Live Gemini DM call failed."
+                Log.w("MainViewModel", "Live briefing failed; using local script fallback", e)
+                _dmMessage.value = localFallbackDm.generateBriefing(currentLedger, contract)
             } finally {
                 _dmLoading.value = false
             }
         }
     }
 
-    private fun persistHangar(updated: CampaignLedger) {
-        _ledger.value = updated
+    private fun triggerSaveFlash() {
+        val now = System.currentTimeMillis()
+        if (now - lastSaveFlashEmittedMs >= 1_500L) {
+            lastSaveFlashEmittedMs = now
+            _saveFlashTick.value = now
+        }
+    }
+
+    private fun persistCampaign(
+        updated: CampaignLedger,
+        label: String,
+        showFlash: Boolean = true
+    ) {
+        val now = System.currentTimeMillis()
+        val stamped = updated.copy(
+            lastSavedMs = now,
+            lastSavedAtMs = now,
+            lastSaveLabel = label
+        )
+        _ledger.value = stamped
+        if (showFlash) triggerSaveFlash()
         viewModelScope.launch {
-            repo.saveHangarCampaign(updated)
+            repo.saveHangarCampaign(stamped)
             _saveSlots.value = repo.listSaveSummaries()
+        }
+    }
+
+    private fun persistHangar(updated: CampaignLedger, showFlash: Boolean = true) {
+        persistCampaign(updated.copy(activeSortie = null), label = "HANGAR", showFlash = showFlash)
+    }
+
+    private fun effectiveMidpointBeatIndex(contractId: String, totalBeats: Int): Int {
+        val rawMid = (totalBeats / 2).coerceAtLeast(1)
+        val script = Act1StoryScripts.scriptFor(contractId)
+        if (script != null && rawMid in script.beats.indices && script.beats[rawMid].kind == StoryBeatKind.POST_SORTIE_SCENE) {
+            return (rawMid - 1).coerceAtLeast(0)
+        }
+        return rawMid.coerceAtMost((totalBeats - 1).coerceAtLeast(0))
+    }
+
+    private fun shouldCheckpointSortie(
+        mode: StakesMode,
+        contractId: String,
+        beatIndex: Int,
+        totalBeats: Int,
+        finished: Boolean
+    ): Boolean = when (mode) {
+        StakesMode.CONTRACTOR -> true
+        StakesMode.IRONMAN -> true
+        StakesMode.MANUAL_EJECT -> beatIndex == 0 || finished || beatIndex == effectiveMidpointBeatIndex(contractId, totalBeats)
+    }
+
+    private fun checkpointLabelForSortie(
+        mode: StakesMode,
+        state: SortieStoryState,
+        isStart: Boolean = false
+    ): String {
+        val code = state.contract.code
+        return when {
+            isStart -> "$code · START"
+            state.finished -> "$code · COMPLETE"
+            mode == StakesMode.MANUAL_EJECT && state.beatIndex == effectiveMidpointBeatIndex(state.contract.id, state.totalBeats) ->
+                "$code · MIDPOINT"
+            else -> "$code · BEAT ${state.beatIndex + 1}"
+        }
+    }
+
+    fun flushPendingSave() {
+        val currentScreen = _screen.value
+        val currentLedger = _ledger.value
+        if (currentScreen == AppScreen.StartMenu || currentScreen == AppScreen.NewCampaign || currentScreen == AppScreen.IntroPrologue) {
+            return
+        }
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                val toSave = when (currentScreen) {
+                    AppScreen.WarRoom -> {
+                        val st = _storyState.value
+                        val wr = _warRoomState.value
+                        if (st != null && wr != null && !currentLedger.permadied) {
+                            val now = System.currentTimeMillis()
+                            currentLedger.copy(
+                                activeSortie = ActiveSortieSnapshot(
+                                    contractId = st.contract.id,
+                                    contractCode = st.contract.code,
+                                    phase = ActiveSortiePhase.WAR_ROOM,
+                                    storyState = st,
+                                    warRoomDebrief = wr,
+                                    savedAtMs = now,
+                                    checkpointLabel = "WAR ROOM DEBRIEF"
+                                ),
+                                lastSavedMs = now,
+                                lastSavedAtMs = now,
+                                lastSaveLabel = "WAR ROOM DEBRIEF"
+                            )
+                        } else currentLedger
+                    }
+                    AppScreen.SortieStory -> {
+                        val st = _storyState.value
+                        if (st != null && !currentLedger.permadied && currentLedger.mode != StakesMode.MANUAL_EJECT) {
+                            val now = System.currentTimeMillis()
+                            val label = checkpointLabelForSortie(currentLedger.mode, st)
+                            currentLedger.copy(
+                                activeSortie = ActiveSortieSnapshot(
+                                    contractId = st.contract.id,
+                                    contractCode = st.contract.code,
+                                    phase = if (st.finished) ActiveSortiePhase.FINISHED else ActiveSortiePhase.SORTIE,
+                                    storyState = st,
+                                    warRoomDebrief = null,
+                                    savedAtMs = now,
+                                    checkpointLabel = label
+                                ),
+                                lastSavedMs = now,
+                                lastSavedAtMs = now,
+                                lastSaveLabel = label
+                            )
+                        } else currentLedger
+                    }
+                    else -> currentLedger
+                }
+                if (!toSave.permadied) {
+                    _ledger.value = toSave
+                    repo.saveHangarCampaign(toSave)
+                    _saveSlots.value = repo.listSaveSummaries()
+                }
+            }
         }
     }
 
@@ -526,10 +709,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _preSortieSpeakerId.value = "voss"
         _companionScene.value = null
         _companionReply.value = null
-        _ledger.value = fresh
+        _storyState.value = null
+        _warRoomState.value = null
+        val now = System.currentTimeMillis()
+        val stampedFresh = fresh.copy(
+            activeSortie = null,
+            lastSavedMs = now,
+            lastSavedAtMs = now,
+            lastSaveLabel = "HANGAR"
+        )
+        _ledger.value = stampedFresh
+        triggerSaveFlash()
         viewModelScope.launch {
             repo.saveSettings(nextSettings)
-            repo.saveHangarCampaign(fresh)
+            repo.saveHangarCampaign(stampedFresh)
             _saveSlots.value = repo.listSaveSummaries()
         }
         _showIntroPrologue.value = true
@@ -741,6 +934,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 eventsLog = l.eventsLog + LedgerEvent("BAY 02", "LEDGER", "Paid ${CatalogData.formatCredits(payment)} toward Broker principal.", true)
             )
         )
+        refreshBriefing()
     }
 
     fun toggleSquadMember(id: String) {
@@ -776,7 +970,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _dmLoading.value = true
             _dmError.value = null
             try {
-                val (reply, delta) = dmRepo.generateChoiceReply(_ledger.value, contract, choice)
+                val (reply, delta) = try {
+                    dmRepo.generateChoiceReply(_ledger.value, contract, choice)
+                } catch (e: TimeoutCancellationException) {
+                    Log.w("MainViewModel", "Live reply timed out; using local script fallback", e)
+                    localFallbackDm.generateChoiceReply(_ledger.value, contract, choice)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("MainViewModel", "Live reply failed; using local script fallback", e)
+                    localFallbackDm.generateChoiceReply(_ledger.value, contract, choice)
+                }
                 _dmMessage.value = reply
                 val l = _ledger.value
                 val updated = l.copy(
@@ -785,18 +989,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     pilotScore = (l.pilotScore + delta.pilotScoreDelta).coerceIn(0, 100),
                     brokerDebt = (l.brokerDebt + delta.debtDelta).coerceAtLeast(0),
                     eventsLog = if (delta.eventNote != null) {
-                        l.eventsLog + LedgerEvent("COMMS", "VOSS", delta.eventNote, delta.trustDelta >= 0)
+                        l.eventsLog + LedgerEvent("COMMS", "WEST", delta.eventNote, delta.trustDelta >= 0)
                     } else l.eventsLog
                 )
                 persistHangar(updated)
-            } catch (e: TimeoutCancellationException) {
-                Log.e("MainViewModel", "Gemini reply timed out", e)
-                _dmError.value = "Comms link timed out. Retry or switch to local script."
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e("MainViewModel", "Gemini reply failed", e)
-                _dmError.value = e.localizedMessage ?: "Failed to receive Broker reply."
             } finally {
                 _dmLoading.value = false
             }
@@ -833,6 +1029,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             else actTrackFor(contract)
         )
         _storyState.value = started
+        _resumingCheckpointBanner.value = false
+        val startLabel = checkpointLabelForSortie(l.mode, started, isStart = true)
+        val now = System.currentTimeMillis()
+        persistCampaign(
+            updated = l.copy(
+                activeSortie = ActiveSortieSnapshot(
+                    contractId = contract.id,
+                    contractCode = contract.code,
+                    phase = ActiveSortiePhase.SORTIE,
+                    storyState = started,
+                    warRoomDebrief = null,
+                    savedAtMs = now,
+                    checkpointLabel = startLabel
+                )
+            ),
+            label = startLabel,
+            showFlash = true
+        )
         _screen.value = AppScreen.SortieStory
     }
 
@@ -850,7 +1064,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun chooseStoryOption(choice: StoryChoice) {
         val curr = _storyState.value ?: return
         audio.play(choice.sfx, 0.8f)
-        val next = SortieStoryEngine.applyChoice(curr, _ledger.value, choice, _settings.value.difficulty)
+        val l = _ledger.value
+        val next = SortieStoryEngine.applyChoice(curr, l, choice, _settings.value.difficulty)
         _storyState.value = next
         audio.criticalTension = !next.finished && !next.currentBeat.kind.isNonCombatScene && next.hull < next.maxHull * 0.45f
         if (!next.finished) {
@@ -863,6 +1078,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
         } else {
             audio.setTrack(MusicTrack.WAR_ROOM)
+        }
+
+        // Spaced checkpointing (immediate write so force-closing cannot reroll)
+        if (shouldCheckpointSortie(l.mode, next.contract.id, next.beatIndex, next.totalBeats, next.finished)) {
+            val label = checkpointLabelForSortie(l.mode, next)
+            val now = System.currentTimeMillis()
+            val snapshot = ActiveSortieSnapshot(
+                contractId = next.contract.id,
+                contractCode = next.contract.code,
+                phase = if (next.finished) ActiveSortiePhase.FINISHED else ActiveSortiePhase.SORTIE,
+                storyState = next,
+                warRoomDebrief = null,
+                savedAtMs = now,
+                checkpointLabel = label
+            )
+            persistCampaign(
+                updated = l.copy(activeSortie = snapshot),
+                label = label,
+                showFlash = true
+            )
         }
 
         // Non-blocking Gemini enrichment only for procedural comms exchanges; never overwrite authored scripts!
@@ -893,8 +1128,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         audio.play(SfxEvent.COMMS_CHIRP, 0.65f)
         audio.criticalTension = false
         audio.setTrack(MusicTrack.WAR_ROOM)
-        val baseDebrief = SortieStoryEngine.buildWarRoomDebrief(_ledger.value, story, _settings.value.difficulty)
+        val l = _ledger.value
+        val baseDebrief = SortieStoryEngine.buildWarRoomDebrief(l, story, _settings.value.difficulty)
         _warRoomState.value = baseDebrief.copy(isAiEnriching = _dmIsLive.value)
+        val now = System.currentTimeMillis()
+        persistCampaign(
+            updated = l.copy(
+                activeSortie = ActiveSortieSnapshot(
+                    contractId = story.contract.id,
+                    contractCode = story.contract.code,
+                    phase = ActiveSortiePhase.WAR_ROOM,
+                    storyState = story,
+                    warRoomDebrief = baseDebrief,
+                    savedAtMs = now,
+                    checkpointLabel = "WAR ROOM DEBRIEF"
+                )
+            ),
+            label = "WAR ROOM DEBRIEF",
+            showFlash = true
+        )
         _screen.value = AppScreen.WarRoom
 
         if (_dmIsLive.value) {
@@ -939,12 +1191,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         val replyLine = StorySpeakerLine(
             speakerId = choice.replySpeakerId ?: "voss",
-            speakerName = choice.replySpeakerName ?: "GUNTHER VOSS",
+            speakerName = choice.replySpeakerName ?: "GUNTHER WEST",
             roleLabel = choice.replyRole ?: "WAR ROOM",
             text = choice.replyText,
             accentHex = choice.replyAccentHex
         )
-        _warRoomState.value = wr.copy(
+        val updatedWr = wr.copy(
             trustDelta = wr.trustDelta + choice.vossTrustDelta,
             suspicionDelta = wr.suspicionDelta + choice.vossSuspicionDelta + eval.suspicionDelta,
             pilotScoreDelta = wr.pilotScoreDelta + choice.pilotScoreDelta,
@@ -955,6 +1207,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             recentReactions = eval.reactions,
             hackAlertLine = eval.hackAlertLine
         )
+        _warRoomState.value = updatedWr
+        val story = _storyState.value
+        if (story != null) {
+            val now = System.currentTimeMillis()
+            persistCampaign(
+                updated = l.copy(
+                    activeSortie = ActiveSortieSnapshot(
+                        contractId = story.contract.id,
+                        contractCode = story.contract.code,
+                        phase = ActiveSortiePhase.WAR_ROOM,
+                        storyState = story,
+                        warRoomDebrief = updatedWr,
+                        savedAtMs = now,
+                        checkpointLabel = "WAR ROOM DEBRIEF"
+                    )
+                ),
+                label = "WAR ROOM DEBRIEF",
+                showFlash = true
+            )
+        }
     }
 
     fun finishWarRoomToHangar(ending: EndingChoice?) {
@@ -1020,7 +1292,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 permadied = wr.playerKia,
                 storyFlags = l.storyFlags + wr.pendingStoryFlags + (story?.pendingStoryFlags ?: emptySet()),
                 eventsLog = l.eventsLog + LedgerEvent(
-                    timestampLabel = "DROP ${l.dropsCompleted + 1}",
+                    timestampLabel = "SORTIE ${l.dropsCompleted + 1}",
                     tag = wr.outcomeLabel,
                     text = if (ending != null) "Act 4 Ending [${ending.code}]: ${ending.title}."
                     else "${contract.company.shortCode} // ${contract.title}: ${wr.outcomeLabel}, ${CatalogData.formatCredits(wr.netCredits)}.",
@@ -1032,6 +1304,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             persistHangar(updated.copy(shopEconomy = nextEcon))
             _warRoomState.value = null
             _storyState.value = null
+            _resumingCheckpointBanner.value = false
             refreshBriefing()
         }
         audio.criticalTension = false
@@ -1044,7 +1317,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         audio.setTrack(MusicTrack.HANGAR)
         _storyState.value = null
         _warRoomState.value = null
+        _resumingCheckpointBanner.value = false
+        persistHangar(_ledger.value.copy(activeSortie = null))
         _screen.value = AppScreen.Hangar
+        refreshBriefing()
     }
 
     fun selectUnit(id: String) {
@@ -1249,8 +1525,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.e("MainViewModel", "Gemini debrief failed", e)
-                    _dmError.value = e.localizedMessage ?: "Post-drop Gemini debrief unavailable."
+                    Log.w("MainViewModel", "Live debrief failed; using local script fallback", e)
                     _dmMessage.value = localFallbackDm.generateDebrief(_ledger.value, summary)
                 }
                 break
@@ -1307,7 +1582,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 endingChosen = ending ?: l.endingChosen,
                 permadied = summary.playerKia,
                 eventsLog = l.eventsLog + LedgerEvent(
-                    timestampLabel = "DROP ${l.dropsCompleted + 1}",
+                    timestampLabel = "SORTIE ${l.dropsCompleted + 1}",
                     tag = if (summary.victory) "CLEAR" else "LOSS",
                     text = if (ending != null) "Act 4 Ending [${ending.code}]: ${ending.title}."
                     else "${contract.title}: ${summary.replay.outcomeLabel}, ${CatalogData.formatCredits(summary.netCredits)}.",

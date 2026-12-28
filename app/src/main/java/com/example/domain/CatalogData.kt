@@ -367,8 +367,8 @@ object CatalogData {
     val INITIAL_COMPANIONS: List<Companion> = listOf(
         Companion(
             id = "cmp_hale",
-            callsign = "HALE-02",
-            fullName = "Sgt. Marcus Hale",
+            callsign = "ROSSI-02",
+            fullName = "Sgt. John Rossi",
             mechClass = MechClass.ASSAULT,
             payoutCutPct = 18,
             respectScore = 42,
@@ -382,8 +382,8 @@ object CatalogData {
         ),
         Companion(
             id = "cmp_kestrel",
-            callsign = "VEX-09",
-            fullName = "Talia 'Vex' Kora",
+            callsign = "TIG-09",
+            fullName = "Teague \"Tig\"",
             mechClass = MechClass.SCOUT,
             payoutCutPct = 16,
             respectScore = 58,
@@ -473,7 +473,7 @@ object CatalogData {
             reflexes = 5,
             nerve = 9,
             recruited = true,
-            bio = "Former regular-army combat medic with a faded F.A.M.E. tattoo on the right side of his neck and a pack of cheap cigarettes in his coat. Dry comic relief and buzzed banter off-duty; dead sober and steady-handed the second someone comes back bleeding. Served alongside Marcus Hale at Kestrel Ridge—they still bicker like two stubborn vets and still trust each other with their lives.",
+            bio = "Former regular-army combat medic with a faded F.A.M.E. tattoo on the right side of his neck and a pack of cheap cigarettes in his coat. Dry comic relief and buzzed banter off-duty; dead sober and steady-handed the second someone comes back bleeding. Served alongside John Rossi at Kestrel Ridge—they still bicker like two stubborn vets and still trust each other with their lives.",
             personality = CompanionPersonality.FIELD_MEDIC,
             startingChemistry = "Easy gallows humor until the med-bay doors open. Notices shaky hands nobody else admits to.",
             sex = PilotSex.MALE,
@@ -528,7 +528,7 @@ object CatalogData {
             id = "act1_f_rail", act = 1, code = "OP-1F // SINK RIM", title = "Rail Relay Hold",
             sector = "SECTOR 04F — SIGNAL SWITCHYARD", biome = "Wet Concrete Depot",
             payoutCredits = 36_000, debtReductionBonus = 14_000, difficultyRating = 2,
-            briefingSummary = "Clear an entrenched lance protecting a seized relay mast. Voss wants the black-box telemetry intact.",
+            briefingSummary = "Clear an entrenched lance protecting a seized relay mast. West wants the black-box telemetry intact.",
             emIntensity = 0.30f, thermalHazard = 0.18f, clueId = "clue_telemetry",
             company = CompanyClient.IRONWAY, rivalCallsign = "ASHHOUND", rivalName = "Kael Rourke"
         ),
@@ -697,7 +697,7 @@ object CatalogData {
         "clue_comms" to ClueRecord(
             id = "clue_comms",
             title = "Oakhaven Rim Retainers",
-            summary = "Intercepted burst from a civilian clinic in Oakhaven Rim: Gunther Voss has been quietly wiring his own margin into emergency evacuation buses while telling Bay 2 the ledger was dry.",
+            summary = "Intercepted burst from a civilian clinic in Oakhaven Rim: Gunther West has been quietly wiring his own margin into emergency evacuation buses while telling Bay 2 the ledger was dry.",
             actDiscovered = 3
         )
     )
@@ -755,7 +755,7 @@ object CatalogData {
                 LedgerEvent(
                     timestampLabel = "DAY 001",
                     tag = "CONTRACT",
-                    text = "Inducted into Gunther Voss's brokerage as ${origin.displayName}, assigned ${startingMechClass.chassisCode}. Debt logged at ${origin.startingDebt} CR.",
+                    text = "Inducted into Gunther West's brokerage as ${origin.displayName}, assigned ${startingMechClass.chassisCode}. Debt logged at ${origin.startingDebt} CR.",
                     isPositive = false
                 )
             ),

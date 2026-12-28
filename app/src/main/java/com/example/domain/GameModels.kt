@@ -15,7 +15,7 @@ enum class Origin(
     LEASE_BOUND(
         displayName = "Lease-Bound",
         badge = "DEBTOR",
-        summary = "Bought out of corporate servitude. Every drop pays down the collar on your ledger.",
+        summary = "Bought out of corporate servitude. Every sortie pays down the collar on your ledger.",
         startingDebt = 180_000,
         startingCredits = 22_000,
         bonusGunnery = 0,
@@ -595,12 +595,12 @@ enum class EndingChoice(
     INHERIT_THE_CHAIR(
         "B",
         "Inherit the Chair — Outlaw Bay",
-        "Refuse to fold. The corporate squeeze hits Gunther directly—a retaliation hit puts him in Doc's med-bay while warrants lock him out. You step into the Broker's chair, take Bay 2 off-grid, and inherit the ugly math of keeping ammo in Hale's hopper and power on Priya's console yourself."
+        "Refuse to fold. The corporate squeeze hits Gunther directly—a retaliation hit puts him in Doc's med-bay while warrants lock him out. You step into the Broker's chair, take Bay 2 off-grid, and inherit the ugly math of keeping ammo in Rossi's hopper and power on Priya's console yourself."
     ),
     BAD_MATH(
         "C",
         "Bad Math — Burn the Ledger",
-        "Reject both corporate terms and Gunther's survival math to protect the Rimline settlements directly. Whoever trusts you enough drops into the Fracture beside you anyway—saving thousands on the Rim while torching Bay 2's credit, contracts, and half the crew's future."
+        "Reject both corporate terms and Gunther's survival math to protect the Rimline settlements directly. Whoever trusts you enough marches into the Fracture beside you anyway—saving thousands on the Rim while torching Bay 2's credit, contracts, and half the crew's future."
     );
 
     companion object {
@@ -657,7 +657,10 @@ data class CampaignLedger(
     val romanceScores: Map<String, Int> = emptyMap(), // Hidden — never shown numerically!
     val activeRomanceId: String? = null,
     val unlockedRomanceStillIds: Set<String> = emptySet(),
-    val storyFlags: Set<String> = emptySet()
+    val storyFlags: Set<String> = emptySet(),
+    val activeSortie: ActiveSortieSnapshot? = null,
+    val lastSavedAtMs: Long = 0L,
+    val lastSaveLabel: String = "HANGAR"
 ) {
     val reputationTitle: ReputationTitle
         get() = if (pilotScore >= 65) ReputationTitle.PILOT else ReputationTitle.BURNER

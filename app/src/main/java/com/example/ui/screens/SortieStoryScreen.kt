@@ -86,20 +86,26 @@ import com.example.domain.CameraAngle
 import com.example.domain.CampaignLedger
 import com.example.domain.CatalogData
 import com.example.domain.SortieStoryState
+import com.example.domain.StakesMode
 import com.example.domain.StoryBeatKind
 import com.example.domain.StoryChoice
 import com.example.domain.StorySpeakerLine
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import com.example.ui.components.AttitudeReactionStrip
 import com.example.ui.components.BunkerImage
 import com.example.ui.components.BunkerPanel
 import com.example.ui.components.CodexModal
 import com.example.ui.components.CommsChannelPill
+import com.example.ui.components.FittedStill
 import com.example.ui.components.HazardStripeRule
 import com.example.ui.components.StencilBadge
 import com.example.ui.components.StoryStillKey
 import com.example.ui.components.TelemetryStatBar
 import com.example.ui.components.WingmanBadge
 import com.example.ui.components.pilotPortraitRes
+import com.example.ui.components.rememberIsPortraitDrawable
 import com.example.ui.components.storyStillRes
 import com.example.ui.theme.AmberTelemetry
 import com.example.ui.theme.AmberTint
@@ -124,7 +130,8 @@ fun SortieStoryScreen(
     onChoose: (StoryChoice) -> Unit,
     onSkipScene: () -> Unit = {},
     onProceedToWarRoom: () -> Unit,
-    onAbortToHangar: () -> Unit
+    onAbortToHangar: () -> Unit,
+    resumingFromCheckpoint: Boolean = false
 ) {
     val scrollState = rememberScrollState()
     var flashActive by remember { mutableStateOf(false) }
@@ -193,8 +200,12 @@ fun SortieStoryScreen(
             .fillMaxSize()
             .background(VoidCoal)
     ) {
-        val artworkBreathingHeight = (maxHeight * if (isNonCombatScene) 0.34f else 0.26f)
+        val containerMaxHeight = maxHeight
+        val artworkBreathingHeight = (containerMaxHeight * if (isNonCombatScene) 0.34f else 0.26f)
             .coerceIn(120.dp, 250.dp)
+
+        val currentStillRes = storyStillRes(state.currentBeat.stillKey)
+        val isPortraitStill = rememberIsPortraitDrawable(currentStillRes)
 
         // 1. Edge-to-edge full-screen background cutscene still
         Box(
@@ -206,22 +217,38 @@ fun SortieStoryScreen(
                 targetState = state.currentBeat.stillKey,
                 transitionSpec = { fadeIn(tween(420)) togetherWith fadeOut(tween(260)) },
                 label = "cutscene_still_transition",
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        scaleX = camScale
-                        scaleY = camScale
-                        translationX = size.width * camPanX
-                        translationY = size.height * camPanY
-                        rotationZ = camTilt
-                    }
+                modifier = Modifier.fillMaxSize()
             ) { key ->
-                BunkerImage(
-                    resId = storyStillRes(key),
-                    contentDescription = state.currentBeat.title,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
+                val resId = storyStillRes(key)
+                val keyIsPortrait = rememberIsPortraitDrawable(resId)
+                val camLayer = Modifier.graphicsLayer {
+                    scaleX = camScale
+                    scaleY = camScale
+                    translationX = size.width * camPanX
+                    translationY = size.height * camPanY
+                    rotationZ = camTilt
+                }
+                if (keyIsPortrait) {
+                    BunkerImage(
+                        resId = resId,
+                        contentDescription = state.currentBeat.title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(camLayer)
+                    )
+                } else {
+                    FittedStill(
+                        resId = resId,
+                        contentDescription = state.currentBeat.title,
+                        modifier = Modifier.fillMaxSize(),
+                        backdropModifier = camLayer,
+                        foregroundAlignment = Alignment.TopCenter,
+                        imageModifier = Modifier
+                            .fillMaxWidth()
+                            .height(containerMaxHeight * 0.46f)
+                    )
+                }
             }
 
             // Subtle paint scheme echo on exterior combat stills
@@ -312,14 +339,25 @@ fun SortieStoryScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
-                        Brush.verticalGradient(
-                            0.0f to VoidCoal.copy(alpha = 0.72f),
-                            0.18f to VoidCoal.copy(alpha = 0.18f),
-                            0.36f to VoidCoal.copy(alpha = 0.26f),
-                            0.52f to VoidCoal.copy(alpha = 0.84f),
-                            0.74f to VoidCoal.copy(alpha = 0.95f),
-                            1.0f to VoidCoal
-                        )
+                        if (isPortraitStill) {
+                            Brush.verticalGradient(
+                                0.0f to VoidCoal.copy(alpha = 0.72f),
+                                0.18f to VoidCoal.copy(alpha = 0.18f),
+                                0.36f to VoidCoal.copy(alpha = 0.26f),
+                                0.52f to VoidCoal.copy(alpha = 0.84f),
+                                0.74f to VoidCoal.copy(alpha = 0.95f),
+                                1.0f to VoidCoal
+                            )
+                        } else {
+                            Brush.verticalGradient(
+                                0.0f to VoidCoal.copy(alpha = 0.56f),
+                                0.14f to VoidCoal.copy(alpha = 0.08f),
+                                0.40f to VoidCoal.copy(alpha = 0.14f),
+                                0.52f to VoidCoal.copy(alpha = 0.84f),
+                                0.74f to VoidCoal.copy(alpha = 0.95f),
+                                1.0f to VoidCoal
+                            )
+                        }
                     )
             )
         }
@@ -548,6 +586,27 @@ fun SortieStoryScreen(
                     }
                 }
                 HazardStripeRule()
+                AnimatedVisibility(
+                    visible = resumingFromCheckpoint,
+                    enter = fadeIn(tween(220)),
+                    exit = fadeOut(tween(420))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(OliveDrabDeep.copy(alpha = 0.94f))
+                            .border(1.dp, AmberTelemetry.copy(alpha = 0.6f))
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                            .testTag("resuming_checkpoint_banner"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "RESUMING FROM CHECKPOINT",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = AmberTelemetry
+                        )
+                    }
+                }
             }
 
             // Scrollable Cutscene Dialogue & Choice Region
@@ -808,6 +867,37 @@ fun SortieStoryScreen(
                             style = MaterialTheme.typography.labelSmall,
                             color = StencilMuted
                         )
+                        val savedMs = ledger.lastSavedAtMs.takeIf { it > 0L } ?: ledger.lastSavedMs
+                        val savedTimeText = remember(savedMs) {
+                            if (savedMs > 0L) SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(savedMs))
+                            else "--:--"
+                        }
+                        val saveLabel = ledger.lastSaveLabel.ifBlank { "HANGAR" }
+                        val stakesSaveNote = when (ledger.mode) {
+                            StakesMode.CONTRACTOR -> "Contractor: auto-checkpoints between beats."
+                            StakesMode.MANUAL_EJECT -> "Manual Eject: checkpoints at sortie start, midpoint, and debrief."
+                            StakesMode.IRONMAN -> "Ironman: every choice writes immediately."
+                        }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(VoidCoal, RoundedCornerShape(3.dp))
+                                .border(1.dp, SteelBorder, RoundedCornerShape(3.dp))
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                text = "LAST SAVED  $savedTimeText · $saveLabel",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = PhosphorGreen,
+                                modifier = Modifier.testTag("pause_last_saved_label")
+                            )
+                            Text(
+                                text = stakesSaveNote,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = StencilMuted
+                            )
+                        }
                         HazardStripeRule()
                         Button(
                             onClick = { showPauseMenu = false },
