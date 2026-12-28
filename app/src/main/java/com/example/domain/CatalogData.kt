@@ -443,6 +443,42 @@ object CatalogData {
             personality = CompanionPersonality.SHIELD_BEARER,
             startingChemistry = "Blunt and dependable. Respects straight shooters.",
             sex = PilotSex.MALE
+        ),
+        Companion(
+            id = "cmp_priya",
+            callsign = "STATIC-4",
+            fullName = "Priya Nair",
+            mechClass = MechClass.SCOUT,
+            payoutCutPct = 0,
+            respectScore = 50,
+            gunnery = 3,
+            reflexes = 6,
+            nerve = 7,
+            recruited = true,
+            bio = "Bay 2's electronic warfare and signal-waterfall specialist. Calm, dry, and half-fried from twelve-hour shifts watching Rimline EM floors—never steps into a cockpit, keeps everyone in one alive.",
+            personality = CompanionPersonality.EW_SPECIALIST,
+            startingChemistry = "Dry, sharp, and observant. Respects pilots who actually listen on Channel 2.",
+            sex = PilotSex.FEMALE,
+            isNonCombat = true,
+            stationRole = "EW / COMMS"
+        ),
+        Companion(
+            id = "cmp_doc",
+            callsign = "DOC",
+            fullName = "Doc",
+            mechClass = MechClass.ASSAULT,
+            payoutCutPct = 0,
+            respectScore = 52,
+            gunnery = 4,
+            reflexes = 5,
+            nerve = 9,
+            recruited = true,
+            bio = "Former regular-army combat medic with a faded F.A.M.E. tattoo on the right side of his neck and a pack of cheap cigarettes in his coat. Dry comic relief and buzzed banter off-duty; dead sober and steady-handed the second someone comes back bleeding. Served alongside Marcus Hale at Kestrel Ridge—they still bicker like two stubborn vets and still trust each other with their lives.",
+            personality = CompanionPersonality.FIELD_MEDIC,
+            startingChemistry = "Easy gallows humor until the med-bay doors open. Notices shaky hands nobody else admits to.",
+            sex = PilotSex.MALE,
+            isNonCombat = true,
+            stationRole = "BAY MEDIC"
         )
     )
 
@@ -476,7 +512,7 @@ object CatalogData {
             id = "act1_d_quarry", act = 1, code = "OP-1D // SINK RIM", title = "Quarry Line Sweep",
             sector = "SECTOR 04D — OPEN PIT STEP", biome = "Basalt Terrace",
             payoutCredits = 28_000, debtReductionBonus = 9_500, difficultyRating = 2,
-            briefingSummary = "Rival mercenaries dug into terraced stone blocks near clinic housing. Breach the sorting shed to silence their spotter nest.",
+            briefingSummary = "Rival mercenaries dug into terraced stone blocks beside clinic housing. Flush their spotter nest out of the sorting shed windows without collapsing the clinic block.",
             emIntensity = 0.25f, thermalHazard = 0.16f,
             company = CompanyClient.RIMLINE, rivalCallsign = "SILT-2", rivalName = "Hana Kestrel"
         ),
@@ -541,7 +577,7 @@ object CatalogData {
             id = "act2_f_relay", act = 2, code = "OP-2F // MID-SINK", title = "Relay Bench Siege",
             sector = "SECTOR 11F — COMMS BENCH", biome = "High-Tension Ridge",
             payoutCredits = 52_000, debtReductionBonus = 22_000, difficultyRating = 3,
-            briefingSummary = "Crack the fortified relay compound. Encrypted plates buried inside don't match Voss's official brief.",
+            briefingSummary = "Crack the fortified relay compound. Corporate supply manifests buried inside explain why independent stables are running dry on fuel and spare parts.",
             emIntensity = 0.45f, thermalHazard = 0.30f, clueId = "clue_sector",
             company = CompanyClient.HELIOS, rivalCallsign = "ASHHOUND", rivalName = "Kael Rourke"
         ),
@@ -590,7 +626,7 @@ object CatalogData {
             id = "act3_f_turbine", act = 3, code = "OP-3F // MEGASTRUCTURE", title = "Turbine Hall Kill-Box",
             sector = "VAULT 07F — TURBINE HALL", biome = "Mech-Scale Interior",
             payoutCredits = 72_000, debtReductionBonus = 32_000, difficultyRating = 4,
-            briefingSummary = "Rival Broker squad springs a crossfire around the hall. Seize the relay cipher—answers about Voss lie inside.",
+            briefingSummary = "Corporate contractor lance springs a crossfire around the hall. Seize the relay cipher and learn where Gunther's missing bay margin has actually been going.",
             isMegastructure = true, emIntensity = 0.62f, thermalHazard = 0.48f, clueId = "clue_comms",
             company = CompanyClient.HELIOS, rivalCallsign = "ASHHOUND", rivalName = "Kael Rourke"
         ),
@@ -648,20 +684,20 @@ object CatalogData {
     val CLUES: Map<String, ClueRecord> = mapOf(
         "clue_telemetry" to ClueRecord(
             id = "clue_telemetry",
-            title = "Secondary Telemetry Pull",
-            summary = "Your chassis logged an unauthorized diagnostic siphon routed to Voss's private terminal—measuring reaction speed under fire.",
+            title = "Deep-Core Seismic Drift",
+            summary = "The black-box telemetry from the Signal Switchyard wasn't an Ironway rail log. Sub-surface strain readings beneath the Sinks are spiking toward a cascading Fracture slip—and Helios already stamped it RESTRICTED.",
             actDiscovered = 1
         ),
         "clue_sector" to ClueRecord(
             id = "clue_sector",
-            title = "Restricted Fracture Sector",
-            summary = "Unlisted seismic survey plates in the relay cache match Core 00's emergency seal lockouts—dated three months ago.",
+            title = "Supply-Line Stranglehold",
+            summary = "Encrypted K-Trust and Helios manifests show both corps quietly buying up independent fuel depots and spare-part brokers across the Rim, starving stables like Bay 2 before the Fracture news leaks.",
             actDiscovered = 2
         ),
         "clue_comms" to ClueRecord(
             id = "clue_comms",
-            title = "Encrypted Rim-Town Comms",
-            summary = "Intercepted burst from a civilian clinic in Oakhaven Rim: Gunther Voss has been quietly wiring evacuation retainers under a shell account—for people he refuses to name.",
+            title = "Oakhaven Rim Retainers",
+            summary = "Intercepted burst from a civilian clinic in Oakhaven Rim: Gunther Voss has been quietly wiring his own margin into emergency evacuation buses while telling Bay 2 the ledger was dry.",
             actDiscovered = 3
         )
     )

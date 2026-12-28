@@ -99,7 +99,7 @@ fun WarRoomScreen(
                     .aspectRatio(16f / 8.8f)
             ) {
                 BunkerImage(
-                    resId = R.drawable.img_war_room,
+                    resId = R.drawable.img_scene_war_room,
                     contentDescription = "Underground bunker War Room briefing table",
                     modifier = Modifier.fillMaxSize()
                 )

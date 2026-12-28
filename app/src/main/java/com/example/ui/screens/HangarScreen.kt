@@ -87,6 +87,7 @@ import com.example.ui.components.AlertPill
 import com.example.ui.components.AttitudeReactionStrip
 import com.example.ui.components.BunkerImage
 import com.example.ui.components.BunkerPanel
+import com.example.ui.components.CodexModal
 import com.example.ui.components.HazardStripeRule
 import com.example.ui.components.PlayerPortraitView
 import com.example.ui.components.StencilBadge
@@ -179,6 +180,7 @@ fun HangarScreen(
 ) {
     var tab by remember { mutableStateOf(HangarTab.LEDGER) }
     var showArchiveInLedger by remember { mutableStateOf(false) }
+    var showCodex by remember { mutableStateOf(false) }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -258,6 +260,7 @@ fun HangarScreen(
                         audioMuted = audioMuted,
                         onToggleMute = onToggleMute,
                         onNewCampaign = onNewCampaign,
+                        onOpenCodex = { showCodex = true },
                         onOpenMenu = onOpenMenu
                     )
                     HazardStripeRule()
@@ -413,6 +416,12 @@ fun HangarScreen(
                 )
             }
         }
+        if (showCodex) {
+            CodexModal(
+                ledger = ledger,
+                onDismiss = { showCodex = false }
+            )
+        }
     }
 }
 
@@ -422,6 +431,7 @@ private fun HangarHeaderBanner(
     audioMuted: Boolean,
     onToggleMute: () -> Unit,
     onNewCampaign: () -> Unit,
+    onOpenCodex: () -> Unit,
     onOpenMenu: () -> Unit
 ) {
     Box(
@@ -479,6 +489,21 @@ private fun HangarHeaderBanner(
                             if (audioMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                             contentDescription = if (audioMuted) "Unmute audio" else "Mute audio",
                             tint = if (audioMuted) StencilMuted else AmberTelemetry
+                        )
+                    }
+                    Surface(
+                        modifier = Modifier
+                            .clickable { onOpenCodex() }
+                            .testTag("hangar_codex_button"),
+                        color = VoidCoal.copy(alpha = 0.85f),
+                        border = BorderStroke(1.dp, PhosphorGreen.copy(alpha = 0.7f)),
+                        shape = RoundedCornerShape(2.dp)
+                    ) {
+                        Text(
+                            "CODEX",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = PhosphorGreen,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 14.dp)
                         )
                     }
                     Surface(
@@ -760,123 +785,235 @@ private fun SquadRosterTab(
     onRecruitCompanion: (String) -> Unit,
     onOpenRomanceStill: (String) -> Unit
 ) {
-    BunkerPanel(title = "BROKER SQUAD ROSTER", rightTag = "ASSIGNED ${ledger.activeSquadIds.size}/2") {
-        Text(
-            "Assigned wingmen take a 15–20% payout cut and act autonomously on drops according to their personality and bond with ${ledger.callsign}.",
-            style = MaterialTheme.typography.bodySmall,
-            color = StencilMuted
-        )
-        Spacer(Modifier.height(10.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ledger.roster.forEach { c ->
-                val assigned = c.id in ledger.activeSquadIds
-                Surface(
-                    color = if (assigned) AmberTint else VoidCoal,
-                    border = BorderStroke(1.dp, if (assigned) AmberTelemetry else SteelBorder),
-                    shape = RoundedCornerShape(3.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(10.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(64.dp)
-                                    .clip(RoundedCornerShape(3.dp))
-                                    .border(1.dp, if (assigned) AmberTelemetry else SteelBorder, RoundedCornerShape(3.dp))
-                            ) {
-                                BunkerImage(
-                                    resId = pilotPortraitRes(c.id),
-                                    contentDescription = "${c.fullName} portrait",
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            }
-                            Spacer(Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    "${c.callsign} — ${c.fullName}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = if (!c.alive) HazardRed else if (assigned) AmberTelemetry else StencilCream,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    "${c.mechClass.displayName.uppercase()} · CUT ${c.payoutCutPct}% · ${if (!c.alive) "KIA" else if (c.sidelinedDrops > 0) "SIDELINED ${c.sidelinedDrops}D" else "READY"}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = StencilMuted
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    if (ledger.isWingman(c.id)) {
-                                        WingmanBadge()
-                                    }
-                                    if (ledger.isPartner(c.id)) {
-                                        StencilBadge(
-                                            text = "PARTNER",
-                                            color = StencilCream,
-                                            backgroundColor = HazardRed.copy(alpha = 0.72f)
-                                        )
-                                    }
-                                    StencilBadge(
-                                        text = if (assigned) "ON DROP" else if (c.recruited) "STANDBY" else "AVAILABLE",
-                                        color = if (assigned) PhosphorGreen else StencilMuted,
-                                        backgroundColor = if (assigned) PhosphorTint else OliveDrabDeep
-                                    )
-                                    StencilBadge(
-                                        text = c.personality.shortLabel,
-                                        color = AmberTelemetry,
-                                        backgroundColor = VoidCoal
-                                    )
-                                }
-                            }
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Text(c.bio, style = MaterialTheme.typography.bodySmall, color = StencilMuted)
-                        if (c.startingChemistry.isNotBlank()) {
-                            Spacer(Modifier.height(3.dp))
-                            Text(
-                                c.startingChemistry,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (c.id == "cmp_kestrel") AmberTelemetry else StencilCream.copy(alpha = 0.8f)
-                            )
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        if (!c.alive) {
-                            AlertPill("LOST IN ACTION — REPLACED BY ROOKIE TAG", isDanger = true)
-                        } else if (!c.recruited) {
-                            Button(
-                                onClick = { onRecruitCompanion(c.id) },
-                                enabled = ledger.credits >= c.hireCost,
-                                modifier = Modifier.fillMaxWidth().height(48.dp),
-                                shape = RoundedCornerShape(2.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = OliveDrab, contentColor = AmberTelemetry)
-                            ) {
-                                Text("RECRUIT (${CatalogData.formatCredits(c.hireCost)})", style = MaterialTheme.typography.labelMedium)
-                            }
-                        } else {
+    val combatPilots = ledger.roster.filter { !it.isNonCombat }
+    val supportStaff = ledger.roster.filter { it.isNonCombat }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BunkerPanel(title = "BROKER SQUAD ROSTER", rightTag = "ASSIGNED ${ledger.activeSquadIds.size}/2") {
+            Text(
+                "Assigned wingmen take a 15–20% payout cut and act autonomously on drops according to their personality and bond with ${ledger.callsign}.",
+                style = MaterialTheme.typography.bodySmall,
+                color = StencilMuted
+            )
+            Spacer(Modifier.height(10.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                combatPilots.forEach { c ->
+                    val assigned = c.id in ledger.activeSquadIds
+                    Surface(
+                        color = if (assigned) AmberTint else VoidCoal,
+                        border = BorderStroke(1.dp, if (assigned) AmberTelemetry else SteelBorder),
+                        shape = RoundedCornerShape(3.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Button(
-                                    onClick = { onToggleSquad(c.id) },
-                                    enabled = c.sidelinedDrops == 0 && (assigned || ledger.activeSquadIds.size < 2),
-                                    modifier = Modifier.weight(1f).height(48.dp),
-                                    shape = RoundedCornerShape(2.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (assigned) RustedSteel else OliveDrab,
-                                        contentColor = StencilCream
-                                    )
+                                Box(
+                                    modifier = Modifier
+                                        .size(64.dp)
+                                        .clip(RoundedCornerShape(3.dp))
+                                        .border(1.dp, if (assigned) AmberTelemetry else SteelBorder, RoundedCornerShape(3.dp))
                                 ) {
-                                    Text(if (assigned) "REMOVE FROM DROP" else "ASSIGN TO DROP", style = MaterialTheme.typography.labelMedium)
+                                    BunkerImage(
+                                        resId = pilotPortraitRes(c.id),
+                                        contentDescription = "${c.fullName} portrait",
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+                                Spacer(Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        "${c.callsign} — ${c.fullName}",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = if (!c.alive) HazardRed else if (assigned) AmberTelemetry else StencilCream,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        "${c.mechClass.displayName.uppercase()} · CUT ${c.payoutCutPct}% · ${if (!c.alive) "KIA" else if (c.sidelinedDrops > 0) "SIDELINED ${c.sidelinedDrops}D" else "READY"}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = StencilMuted
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        if (ledger.isWingman(c.id)) {
+                                            WingmanBadge()
+                                        }
+                                        if (ledger.isPartner(c.id)) {
+                                            StencilBadge(
+                                                text = "PARTNER",
+                                                color = StencilCream,
+                                                backgroundColor = HazardRed.copy(alpha = 0.72f)
+                                            )
+                                        }
+                                        StencilBadge(
+                                            text = if (assigned) "ON DROP" else if (c.recruited) "STANDBY" else "AVAILABLE",
+                                            color = if (assigned) PhosphorGreen else StencilMuted,
+                                            backgroundColor = if (assigned) PhosphorTint else OliveDrabDeep
+                                        )
+                                        StencilBadge(
+                                            text = c.personality.shortLabel,
+                                            color = AmberTelemetry,
+                                            backgroundColor = VoidCoal
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Text(c.bio, style = MaterialTheme.typography.bodySmall, color = StencilMuted)
+                            if (c.startingChemistry.isNotBlank()) {
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    c.startingChemistry,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (c.id == "cmp_kestrel") AmberTelemetry else StencilCream.copy(alpha = 0.8f)
+                                )
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            if (!c.alive) {
+                                AlertPill("LOST IN ACTION — REPLACED BY ROOKIE BURNER", isDanger = true)
+                            } else if (!c.recruited) {
+                                Button(
+                                    onClick = { onRecruitCompanion(c.id) },
+                                    enabled = ledger.credits >= c.hireCost,
+                                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                                    shape = RoundedCornerShape(2.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = OliveDrab, contentColor = AmberTelemetry)
+                                ) {
+                                    Text("RECRUIT (${CatalogData.formatCredits(c.hireCost)})", style = MaterialTheme.typography.labelMedium)
+                                }
+                            } else {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Button(
+                                        onClick = { onToggleSquad(c.id) },
+                                        enabled = c.sidelinedDrops == 0 && (assigned || ledger.activeSquadIds.size < 2),
+                                        modifier = Modifier.weight(1f).height(48.dp),
+                                        shape = RoundedCornerShape(2.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (assigned) RustedSteel else OliveDrab,
+                                            contentColor = StencilCream
+                                        )
+                                    ) {
+                                        Text(if (assigned) "REMOVE FROM DROP" else "ASSIGN TO DROP", style = MaterialTheme.typography.labelMedium)
+                                    }
+                                    if (ledger.hasRomanceStill(c.id)) {
+                                        Button(
+                                            onClick = { onOpenRomanceStill(c.id) },
+                                            modifier = Modifier
+                                                .height(48.dp)
+                                                .testTag("open_romance_still_${c.id}"),
+                                            shape = RoundedCornerShape(2.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = Color(0xFF3A1E1B),
+                                                contentColor = AmberTelemetry
+                                            ),
+                                            border = BorderStroke(1.dp, AmberTelemetry.copy(alpha = 0.7f))
+                                        ) {
+                                            Text("PRIVATE STILL", style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (supportStaff.isNotEmpty()) {
+            BunkerPanel(
+                title = "BAY 2 SUPPORT STAFF",
+                accentColor = PhosphorGreen,
+                rightTag = "NON-COMBAT // ${supportStaff.size} ON STATION"
+            ) {
+                Text(
+                    "Bay 2 specialists stay inside the bunker during sorties—running EW relay discipline, tactical traffic decryption, and cockpit trauma recovery. Talk to them on COMMS between drops.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = StencilMuted
+                )
+                Spacer(Modifier.height(10.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    supportStaff.forEach { c ->
+                        Surface(
+                            color = VoidCoal,
+                            border = BorderStroke(1.dp, SteelBorder),
+                            shape = RoundedCornerShape(3.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(64.dp)
+                                            .clip(RoundedCornerShape(3.dp))
+                                            .border(1.dp, PhosphorGreen.copy(alpha = 0.65f), RoundedCornerShape(3.dp))
+                                    ) {
+                                        BunkerImage(
+                                            resId = pilotPortraitRes(c.id),
+                                            contentDescription = "${c.fullName} portrait",
+                                            modifier = Modifier.fillMaxSize()
+                                        )
+                                    }
+                                    Spacer(Modifier.width(10.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            if (c.callsign.equals(c.fullName, ignoreCase = true)) c.callsign else "${c.callsign} — ${c.fullName}",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = StencilCream,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            "${c.stationRole} · ON STATION",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = PhosphorGreen
+                                        )
+                                        Spacer(Modifier.height(4.dp))
+                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            if (ledger.isWingman(c.id)) {
+                                                WingmanBadge()
+                                            }
+                                            if (ledger.isPartner(c.id)) {
+                                                StencilBadge(
+                                                    text = "PARTNER",
+                                                    color = StencilCream,
+                                                    backgroundColor = HazardRed.copy(alpha = 0.72f)
+                                                )
+                                            }
+                                            StencilBadge(
+                                                text = "BAY SUPPORT — NON-COMBAT",
+                                                color = PhosphorGreen,
+                                                backgroundColor = PhosphorTint
+                                            )
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(6.dp))
+                                Text(c.bio, style = MaterialTheme.typography.bodySmall, color = StencilMuted)
+                                if (c.startingChemistry.isNotBlank()) {
+                                    Spacer(Modifier.height(3.dp))
+                                    Text(
+                                        c.startingChemistry,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = StencilCream.copy(alpha = 0.8f)
+                                    )
                                 }
                                 if (ledger.hasRomanceStill(c.id)) {
+                                    Spacer(Modifier.height(8.dp))
                                     Button(
                                         onClick = { onOpenRomanceStill(c.id) },
                                         modifier = Modifier
+                                            .fillMaxWidth()
                                             .height(48.dp)
                                             .testTag("open_romance_still_${c.id}"),
                                         shape = RoundedCornerShape(2.dp),
@@ -909,6 +1046,8 @@ private fun RomanceSceneDialog(
     val sceneText = when (partner.id) {
         "cmp_kestrel" ->
             "The corridor hum fades when the steel door latches shut. Off the clock, without the flight jacket and comms rig, Vex laughs quiet for once—warm amber desk lamp catching her shoulders. \"No radios tonight, $addr.\" The lamp clicks off, and the bunker feels miles away until the morning siren."
+        "cmp_priya" ->
+            "For the first time all week, Priya's headset sits unplugged on the bunk rail. Warm cage-lamp light cuts across the steel bench as she leans back over her forearms and smiles without a trace of EW tension. \"All bands on mute until first bell, $addr.\" The latch clicks home, and the hum of Bay 2 fades into quiet."
         "cmp_hale" ->
             "For the first time in years, Hale leaves the flak collar on the bench. Two dented tin glasses sit on the crate between you. He leans back against the bulkhead, tension finally draining out of his jaw. \"Stay,\" he murmurs. The bay lights dim past midnight, and neither of you checks the roster."
         "cmp_droz" ->
@@ -1337,51 +1476,70 @@ private fun ContractBriefingTab(
                 val actContracts = CatalogData.CONTRACTS.filter { it.act == actNum }
                 val clearedCount = actContracts.count { it.id in ledger.completedContractIds }
                 val actUnlocked = actNum <= ledger.act || clearedCount > 0
-                val isOpen = expandedAct == actNum
+                val isOpen = actUnlocked && expandedAct == actNum
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(OliveDrabDeep)
-                            .clickable { expandedAct = if (isOpen) -1 else actNum }
-                            .padding(horizontal = 10.dp, vertical = 10.dp),
+                            .background(if (actUnlocked) OliveDrabDeep else VoidCoal.copy(alpha = 0.75f))
+                            .border(
+                                1.dp,
+                                if (actUnlocked) SteelBorder else SteelBorder.copy(alpha = 0.4f),
+                                RoundedCornerShape(2.dp)
+                            )
+                            .clickable(enabled = actUnlocked) { expandedAct = if (isOpen) -1 else actNum }
+                            .padding(horizontal = 10.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val expandMarker = if (!actUnlocked) "LOCKED" else if (isOpen) "−" else "+"
                         Text(
                             when (actNum) {
-                                1 -> "ACT 01 // SINK RIM (${if (isOpen) "−" else "+"})"
-                                2 -> "ACT 02 // MID-SINK CORRIDOR (${if (isOpen) "−" else "+"})"
-                                3 -> "ACT 03 // MEGASTRUCTURE VAULTS (${if (isOpen) "−" else "+"})"
-                                else -> "ACT 04 // THE FRACTURE CORE (${if (isOpen) "−" else "+"})"
+                                1 -> "ACT 01 // SINK RIM ($expandMarker)"
+                                2 -> "ACT 02 // MID-SINK CORRIDOR ($expandMarker)"
+                                3 -> "ACT 03 // MEGASTRUCTURE VAULTS ($expandMarker)"
+                                else -> "ACT 04 // THE FRACTURE CORE ($expandMarker)"
                             },
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (actUnlocked) AmberTelemetry else StencilMuted
+                            color = if (actUnlocked) AmberTelemetry else StencilMuted.copy(alpha = 0.6f)
                         )
                         StencilBadge(
-                            text = "$clearedCount/${actContracts.size}",
-                            color = if (clearedCount == actContracts.size) PhosphorGreen else if (actUnlocked) AmberTelemetry else StencilMuted
+                            text = if (!actUnlocked) "LOCKED" else "$clearedCount/${actContracts.size}",
+                            color = when {
+                                !actUnlocked -> StencilMuted.copy(alpha = 0.7f)
+                                clearedCount == actContracts.size -> PhosphorGreen
+                                else -> AmberTelemetry
+                            },
+                            backgroundColor = VoidCoal
                         )
                     }
-                    if (isOpen) {
-                        actContracts.forEach { c ->
+                    if (isOpen && actUnlocked) {
+                        actContracts.forEachIndexed { idx, c ->
                             val done = c.id in ledger.completedContractIds
                             val curr = c.id == activeContract.id
+                            val contractUnlocked = done || curr || idx == 0 || actContracts[idx - 1].id in ledger.completedContractIds
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(if (curr) AmberTint else VoidCoal)
+                                    .background(
+                                        when {
+                                            curr -> AmberTint
+                                            !contractUnlocked -> VoidCoal.copy(alpha = 0.58f)
+                                            else -> VoidCoal
+                                        }
+                                    )
                                     .border(
                                         1.dp,
                                         when {
                                             curr -> AmberTelemetry
                                             done -> PhosphorGreen.copy(alpha = 0.45f)
+                                            !contractUnlocked -> SteelBorder.copy(alpha = 0.35f)
                                             else -> SteelBorder
                                         },
                                         RoundedCornerShape(2.dp)
                                     )
-                                    .clickable { onDeployContract(c) }
-                                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                                    .clickable(enabled = actUnlocked && contractUnlocked) { onDeployContract(c) }
+                                    .padding(horizontal = 10.dp, vertical = 10.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -1389,21 +1547,42 @@ private fun ContractBriefingTab(
                                     Text(
                                         "${c.code} · ${c.title}",
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = if (curr) AmberTelemetry else if (c.hasBoss) HazardRed else StencilCream,
+                                        color = when {
+                                            !contractUnlocked -> StencilMuted.copy(alpha = 0.55f)
+                                            curr -> AmberTelemetry
+                                            c.hasBoss -> HazardRed
+                                            else -> StencilCream
+                                        },
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        "${c.company.shortCode} · ${CatalogData.formatCredits(c.payoutCredits)} · ${c.rivalCallsign}",
+                                        if (!contractUnlocked) {
+                                            "Clear ${actContracts[idx - 1].code} to unlock"
+                                        } else {
+                                            "${c.company.shortCode} · ${CatalogData.formatCredits(c.payoutCredits)} · ${c.rivalCallsign}"
+                                        },
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = StencilMuted,
+                                        color = StencilMuted.copy(alpha = if (contractUnlocked) 1f else 0.55f),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
                                 StencilBadge(
-                                    text = if (done) "CLEARED" else if (curr) "NEXT" else if (c.hasBoss) "BOSS" else "DROP",
-                                    color = if (done) PhosphorGreen else if (curr) AmberTelemetry else if (c.hasBoss) HazardRed else StencilMuted
+                                    text = when {
+                                        !contractUnlocked -> "LOCKED"
+                                        done -> "CLEARED"
+                                        curr -> "NEXT"
+                                        c.hasBoss -> "BOSS"
+                                        else -> "DROP"
+                                    },
+                                    color = when {
+                                        !contractUnlocked -> StencilMuted.copy(alpha = 0.65f)
+                                        done -> PhosphorGreen
+                                        curr -> AmberTelemetry
+                                        c.hasBoss -> HazardRed
+                                        else -> StencilMuted
+                                    }
                                 )
                             }
                         }

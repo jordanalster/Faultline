@@ -363,6 +363,8 @@ fun pilotPortraitRes(idOrCallsign: String?, isDamaged: Boolean = false): Int {
             if (isDamaged) com.example.R.drawable.img_pilot_sato_dmg else com.example.R.drawable.img_pilot_sato
         "bram" in key || "iron" in key ->
             if (isDamaged) com.example.R.drawable.img_pilot_bram_dmg else com.example.R.drawable.img_pilot_bram
+        "priya" in key || "static" in key -> com.example.R.drawable.img_pilot_priya
+        "doc" in key || "damien" in key || "woods" in key -> com.example.R.drawable.img_pilot_doc
         "ashhound" in key || "rourke" in key || "crow" in key || "weld" in key ||
             "rival" in key || "silt" in key || "crane" in key || "rivet" in key ||
             "vance" in key || "orlov" in key || "mercer" in key ->
@@ -446,7 +448,7 @@ fun storyStillRes(key: StoryStillKey): Int = when (key) {
     StoryStillKey.COCKPIT_DAMAGED -> com.example.R.drawable.img_cockpit_damaged
     StoryStillKey.BOSS_VAULT -> com.example.R.drawable.img_battle_boss
     StoryStillKey.HANGAR_BAY -> com.example.R.drawable.img_hangar_bay
-    StoryStillKey.WAR_ROOM -> com.example.R.drawable.img_war_room
+    StoryStillKey.WAR_ROOM -> com.example.R.drawable.img_scene_war_room
     StoryStillKey.FRACTURE_BANNER -> com.example.R.drawable.img_fracture_banner
     StoryStillKey.MECH_SCOUT -> com.example.R.drawable.img_mech_scout
     StoryStillKey.MECH_ASSAULT -> com.example.R.drawable.img_mech_assault
@@ -492,6 +494,7 @@ fun playerAvatarDrawableRes(avatar: com.example.domain.PlayerAvatar): Int = when
 @DrawableRes
 fun romancePortraitRes(companionId: String): Int? = when (companionId) {
     "cmp_kestrel" -> com.example.R.drawable.img_romance_vex
+    "cmp_priya" -> com.example.R.drawable.img_romance_priya
     "cmp_hale" -> com.example.R.drawable.img_romance_hale
     "cmp_sato" -> com.example.R.drawable.img_romance_sato
     "cmp_droz" -> com.example.R.drawable.img_romance_droz

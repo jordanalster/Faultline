@@ -14,6 +14,7 @@ import com.example.data.ReplayJson
 import com.example.data.SaveSlotSummary
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
+import com.example.domain.Act1StoryScripts
 import com.example.domain.ArmorModule
 import com.example.domain.AttitudeReaction
 import com.example.domain.CameraMode
@@ -728,6 +729,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toggleSquadMember(id: String) {
         val l = _ledger.value
+        val member = l.roster.firstOrNull { it.id == id } ?: return
+        if (member.isNonCombat || !member.alive || !member.recruited) return
         val current = l.activeSquadIds
         val updated = if (id in current) {
             current - id
@@ -793,13 +796,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun deployContract(contract: Contract) {
+        val l = _ledger.value
+        val actUnlocked = contract.act <= l.act || contract.id in l.completedContractIds
+        if (!actUnlocked) return
+        val actContracts = CatalogData.CONTRACTS.filter { it.act == contract.act }
+        val idx = actContracts.indexOfFirst { it.id == contract.id }
+        val contractUnlocked = contract.id in l.completedContractIds ||
+            contract.id == currentContract().id ||
+            idx <= 0 ||
+            actContracts[idx - 1].id in l.completedContractIds
+        if (!contractUnlocked) return
+
         simJob?.cancel()
         audio.play(SfxEvent.COMMS_CHIRP, 0.65f)
         audio.criticalTension = false
-        audio.setTrack(actTrackFor(contract))
         _warRoomState.value = null
-        _storyState.value = SortieStoryEngine.startSortie(_ledger.value, contract)
+        val started = SortieStoryEngine.startSortie(l, contract)
+        audio.setTrack(
+            if (started.currentBeat.kind.isNonCombatScene) MusicTrack.CONVERSATION
+            else actTrackFor(contract)
+        )
+        _storyState.value = started
         _screen.value = AppScreen.SortieStory
+    }
+
+    fun skipCurrentScene() {
+        val curr = _storyState.value ?: return
+        if (curr.finished || !curr.currentBeat.kind.isNonCombatScene) return
+        val choices = curr.currentBeat.choices
+        if (choices.isEmpty()) return
+        val defaultChoice = choices.firstOrNull { !it.triggersEject && it.vossSuspicionDelta <= 0 && it.hullDelta >= 0 }
+            ?: choices.firstOrNull { !it.triggersEject }
+            ?: choices.first()
+        chooseStoryOption(defaultChoice)
     }
 
     fun chooseStoryOption(choice: StoryChoice) {
@@ -807,18 +836,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         audio.play(choice.sfx, 0.8f)
         val next = SortieStoryEngine.applyChoice(curr, _ledger.value, choice, _settings.value.difficulty)
         _storyState.value = next
-        audio.criticalTension = !next.finished && next.hull < next.maxHull * 0.45f
+        audio.criticalTension = !next.finished && !next.currentBeat.kind.isNonCombatScene && next.hull < next.maxHull * 0.45f
         if (!next.finished) {
             audio.setTrack(
-                if (next.currentBeat.kind == StoryBeatKind.COMMS_EXCHANGE) MusicTrack.CONVERSATION
-                else actTrackFor(next.contract)
+                if (next.currentBeat.kind == StoryBeatKind.COMMS_EXCHANGE || next.currentBeat.kind.isNonCombatScene) {
+                    MusicTrack.CONVERSATION
+                } else {
+                    actTrackFor(next.contract)
+                }
             )
         } else {
             audio.setTrack(MusicTrack.WAR_ROOM)
         }
 
-        // Non-blocking Gemini enrichment on mid-fight comms exchange so conversations feel alive & never repeat
-        if (!next.finished && next.currentBeat.kind == StoryBeatKind.COMMS_EXCHANGE && _dmIsLive.value) {
+        // Non-blocking Gemini enrichment only for procedural comms exchanges; never overwrite authored scripts!
+        val hasAuthored = next.isAuthoredScript || Act1StoryScripts.hasScript(next.contract.id)
+        if (!hasAuthored && !next.finished && next.currentBeat.kind == StoryBeatKind.COMMS_EXCHANGE && _dmIsLive.value) {
             val targetBeatId = next.currentBeat.id
             _storyState.update { it?.copy(isAiEnriching = true) }
             viewModelScope.launch {
@@ -900,6 +933,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             suspicionDelta = wr.suspicionDelta + choice.vossSuspicionDelta + eval.suspicionDelta,
             pilotScoreDelta = wr.pilotScoreDelta + choice.pilotScoreDelta,
             companionDeltas = nextDeltas,
+            pendingStoryFlags = wr.pendingStoryFlags + choice.setsFlags,
             closingReply = replyLine,
             closingSubmitted = true,
             recentReactions = eval.reactions,
@@ -923,9 +957,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             nextCompanyScores[compKey] = ((nextCompanyScores[compKey] ?: 50) + wr.companyDelta).coerceIn(0, 100)
 
             val nextRoster = l.roster.map { cmp ->
-                val wasOnDrop = cmp.id in l.activeSquadIds
+                val wasOnDrop = !cmp.isNonCombat && cmp.id in l.activeSquadIds
                 val delta = (if (wasOnDrop && wr.victory) 6 else if (wasOnDrop) -3 else 0) + (wr.companionDeltas[cmp.id] ?: 0)
-                if (!wasOnDrop) {
+                if (cmp.isNonCombat) {
+                    cmp.copy(respectScore = (cmp.respectScore + delta).coerceIn(0, 100))
+                } else if (!wasOnDrop) {
                     cmp.copy(
                         sidelinedDrops = (cmp.sidelinedDrops - 1).coerceAtLeast(0),
                         hullConditionPct = (cmp.hullConditionPct + 25).coerceAtMost(100),
@@ -966,6 +1002,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 dronesIntercepted = l.dronesIntercepted + wr.dronesIntercepted,
                 endingChosen = ending ?: l.endingChosen,
                 permadied = wr.playerKia,
+                storyFlags = l.storyFlags + wr.pendingStoryFlags + (story?.pendingStoryFlags ?: emptySet()),
                 eventsLog = l.eventsLog + LedgerEvent(
                     timestampLabel = "DROP ${l.dropsCompleted + 1}",
                     tag = wr.outcomeLabel,

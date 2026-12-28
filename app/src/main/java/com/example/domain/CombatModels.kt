@@ -344,7 +344,7 @@ data class MissionSummary(
     val pilotScoreDelta: Int,
     val companionReports: List<String>,
     val clueDiscovered: ClueRecord?,
-    val vossBetrayalTriggered: Boolean,
+    val crisisEscalationTriggered: Boolean,
     val defiantCompanionCallsigns: List<String>,
     val retreatedCompanionCallsigns: List<String>,
     val replay: MissionReplay

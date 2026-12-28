@@ -202,22 +202,22 @@ object CrewAttitudeEngine {
                 val d = when {
                     cmp.id == directSpeakerId -> directDelta
                     actionBadge.contains("CREW", true) -> when (cmp.personality) {
-                        CompanionPersonality.SHIELD_BEARER, CompanionPersonality.TEAM_ANCHOR -> 5
-                        CompanionPersonality.STEADY_VETERAN -> 4
+                        CompanionPersonality.SHIELD_BEARER, CompanionPersonality.TEAM_ANCHOR, CompanionPersonality.FIELD_MEDIC -> 5
+                        CompanionPersonality.STEADY_VETERAN, CompanionPersonality.EW_SPECIALIST -> 4
                         CompanionPersonality.BOLD_FLANKER -> 3
                         CompanionPersonality.PRAGMATIC_SOLOIST -> 1
                     }
                     actionBadge.contains("PRAGMATIC", true) -> when (cmp.personality) {
                         CompanionPersonality.PRAGMATIC_SOLOIST -> 5
-                        CompanionPersonality.STEADY_VETERAN -> 2
-                        CompanionPersonality.SHIELD_BEARER -> -2
+                        CompanionPersonality.STEADY_VETERAN, CompanionPersonality.EW_SPECIALIST -> 2
+                        CompanionPersonality.SHIELD_BEARER, CompanionPersonality.FIELD_MEDIC -> -2
                         else -> 0
                     }
                     actionBadge.contains("CHALLENGE", true) || actionBadge.contains("VOSS", true) -> when (cmp.personality) {
                         CompanionPersonality.BOLD_FLANKER -> 4
-                        CompanionPersonality.STEADY_VETERAN -> 3
+                        CompanionPersonality.STEADY_VETERAN, CompanionPersonality.EW_SPECIALIST -> 3
                         CompanionPersonality.PRAGMATIC_SOLOIST -> -2
-                        CompanionPersonality.SHIELD_BEARER -> 1
+                        CompanionPersonality.SHIELD_BEARER, CompanionPersonality.FIELD_MEDIC -> 1
                         CompanionPersonality.TEAM_ANCHOR -> 2
                     }
                     else -> if (directDelta >= 4) 2 else 0
@@ -335,6 +335,19 @@ object CrewAttitudeEngine {
                     "CLEAN", "DISCIPLINED" -> 2
                     "RUTHLESS" -> -3
                     "COLLATERAL" -> -4
+                    else -> 0
+                }
+                CompanionPersonality.EW_SPECIALIST -> when (tag) {
+                    "CLEAN", "DISCIPLINED" -> 3
+                    "PROTECTIVE", "LOYAL" -> 2
+                    "COLLATERAL", "RECKLESS" -> -3
+                    else -> 0
+                }
+                CompanionPersonality.FIELD_MEDIC -> when (tag) {
+                    "PROTECTIVE", "LOYAL" -> 4
+                    "CLEAN", "DISCIPLINED" -> 2
+                    "COLLATERAL" -> -5
+                    "RUTHLESS" -> -2
                     else -> 0
                 }
             }

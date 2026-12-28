@@ -58,7 +58,7 @@ data class MissionSimState(
     val enemiesDestroyed: Int = 0,
     val dronesIntercepted: Int = 0,
     val buildingsBreached: Int = 0,
-    val vossBetrayalTriggered: Boolean = false,
+    val crisisEscalationTriggered: Boolean = false,
     val defiantCallsigns: List<String> = emptyList(),
     val retreatedCallsigns: List<String> = emptyList(),
     val screenShake: Float = 0f,
@@ -111,7 +111,7 @@ object CombatEngine {
         )
 
         val squadUnits = ledger.activeSquadIds
-            .mapNotNull { id -> ledger.roster.firstOrNull { it.id == id && it.alive && it.recruited && it.sidelinedDrops == 0 } }
+            .mapNotNull { id -> ledger.roster.firstOrNull { it.id == id && it.alive && it.recruited && !it.isNonCombat && it.sidelinedDrops == 0 } }
             .take(2)
             .mapIndexed { idx, cmp ->
                 val lo = ledger.loadoutsByClass[cmp.mechClass] ?: CatalogData.STARTER_LOADOUTS.getValue(cmp.mechClass)
@@ -286,17 +286,17 @@ object CombatEngine {
             listOf(boss)
         }
         contract.act == 1 && contract.id.endsWith("viaduct") -> listOf(
-            enemyUnit("e_tag1", "TAG-JACKAL", MechClass.SCOUT, Vec2(690f, 235f), 78, 32, 13, 240f, 4),
-            enemyUnit("e_tag2", "TAG-CINDER", MechClass.ASSAULT, Vec2(760f, 370f), 112, 54, 16, 250f, 4)
+            enemyUnit("e_brn1", "BURNER-JACKAL", MechClass.SCOUT, Vec2(690f, 235f), 78, 32, 13, 240f, 4),
+            enemyUnit("e_brn2", "BURNER-CINDER", MechClass.ASSAULT, Vec2(760f, 370f), 112, 54, 16, 250f, 4)
         )
         contract.act == 1 -> listOf(
-            enemyUnit("e_tag1", "TAG-MITE", MechClass.SCOUT, Vec2(665f, 175f), 82, 34, 14, 245f, 5),
-            enemyUnit("e_tag2", "TAG-SLAG", MechClass.ASSAULT, Vec2(755f, 335f), 118, 56, 17, 255f, 4)
+            enemyUnit("e_brn1", "BURNER-MITE", MechClass.SCOUT, Vec2(665f, 175f), 82, 34, 14, 245f, 5),
+            enemyUnit("e_brn2", "BURNER-SLAG", MechClass.ASSAULT, Vec2(755f, 335f), 118, 56, 17, 255f, 4)
         )
         contract.act == 2 -> listOf(
-            enemyUnit("e_tag1", "TAG-SHRIEK", MechClass.SCOUT, Vec2(650f, 140f), 86, 36, 15, 250f, 5),
-            enemyUnit("e_tag2", "TAG-MORTAR", MechClass.ARTILLERY, Vec2(825f, 315f), 115, 52, 22, 430f, 5),
-            enemyUnit("e_tag3", "TAG-WARD", MechClass.ASSAULT, Vec2(725f, 465f), 124, 62, 18, 260f, 5)
+            enemyUnit("e_brn1", "BURNER-SHRIEK", MechClass.SCOUT, Vec2(650f, 140f), 86, 36, 15, 250f, 5),
+            enemyUnit("e_brn2", "BURNER-MORTAR", MechClass.ARTILLERY, Vec2(825f, 315f), 115, 52, 22, 430f, 5),
+            enemyUnit("e_brn3", "BURNER-WARD", MechClass.ASSAULT, Vec2(725f, 465f), 124, 62, 18, 260f, 5)
         )
         contract.act == 3 -> listOf(
             enemyUnit("e_tag1", "HUNTER-1", MechClass.SCOUT, Vec2(695f, 165f), 94, 42, 17, 260f, 5),
@@ -602,7 +602,7 @@ object CombatEngine {
         var dronesDown = state.dronesIntercepted
         var breached = state.buildingsBreached
         var shake = (state.screenShake - dt * 2.5f).coerceAtLeast(0f)
-        var betrayalTriggered = state.vossBetrayalTriggered
+        var crisisTriggered = state.crisisEscalationTriggered
         var defiantList = state.defiantCallsigns
         var retreatedList = state.retreatedCallsigns
         var bossHazardFired = state.bossHazardFired
@@ -611,13 +611,13 @@ object CombatEngine {
         val turnElapsed = state.turnElapsedSec + dt
         val totalElapsed = state.totalElapsedSec + dt
 
-        // Act 4C Fair Betrayal flags (actual multi-speaker exchange pauses sortie below via DialogueEngine!)
+        // Act 4 Corporate Jamming & Fracture Escalation (multi-speaker exchange pauses sortie via DialogueEngine!)
         val bossUnit = units.firstOrNull { it.isBoss }
-        val shouldTriggerBetrayal = state.contract.hasBoss && !betrayalTriggered && (
+        val shouldTriggerCrisis = state.contract.hasBoss && !crisisTriggered && (
             state.turnNumber >= 3 || (bossUnit != null && bossUnit.hull <= bossUnit.maxHull * 0.65f)
         )
-        if (shouldTriggerBetrayal && turnElapsed > 0.7f) {
-            betrayalTriggered = true
+        if (shouldTriggerCrisis && turnElapsed > 0.7f) {
+            crisisTriggered = true
             val defiant = mutableListOf<String>()
             val retreated = mutableListOf<String>()
             for (idx in units.indices) {
@@ -634,7 +634,7 @@ object CombatEngine {
             }
             defiantList = defiant
             retreatedList = retreated
-            logs.add(0, "COMMS // Voss cut extraction beacon! Defiant: ${defiant.ifEmpty { listOf("NONE") }.joinToString()}")
+            logs.add(0, "COMMS // Corporate jamming hit the lift relay! Holding: ${defiant.ifEmpty { listOf("NONE") }.joinToString()}")
             shake = 0.7f
         }
 
@@ -936,7 +936,7 @@ object CombatEngine {
             callouts = callouts.takeLast(12),
             subtitle = subtitle, combatLog = logs.take(16),
             enemiesDestroyed = enemiesKilled, dronesIntercepted = dronesDown,
-            buildingsBreached = breached, vossBetrayalTriggered = betrayalTriggered,
+            buildingsBreached = breached, crisisEscalationTriggered = crisisTriggered,
             defiantCallsigns = defiantList, retreatedCallsigns = retreatedList,
             screenShake = shake, bossHazardFired = bossHazardFired,
             bracePatchedIds = bracePatched
@@ -997,7 +997,7 @@ object CombatEngine {
         val netCredits = payoutEarned - squadCutPaid - repairBill
         val debtChange = if (victory) -state.contract.debtReductionBonus else if (playerEjected || playerDestroyed) 16_000 else 6_000
         val pilotDelta = when {
-            victory && state.vossBetrayalTriggered -> 22
+            victory && state.crisisEscalationTriggered -> 22
             victory -> 12 + state.enemiesDestroyed * 3
             else -> -4
         }
@@ -1014,7 +1014,7 @@ object CombatEngine {
                     }
                     "${u.callsign}: ${outcome.label}"
                 }
-                u.pulledOutByVoss -> "${u.callsign}: Pulled back toward the lift shaft on Voss's abort order."
+                u.pulledOutByVoss -> "${u.callsign}: Broke for the lift shaft before corporate jamming locked the cage."
                 else -> "${u.callsign}: Survived at ${((u.hull * 100f) / u.maxHull).roundToInt()}% hull."
             }
         }
@@ -1044,7 +1044,7 @@ object CombatEngine {
             payoutEarned = payoutEarned, squadCutPaid = squadCutPaid, repairBill = repairBill,
             netCredits = netCredits, debtChange = debtChange, pilotScoreDelta = pilotDelta,
             companionReports = reports, clueDiscovered = clue,
-            vossBetrayalTriggered = state.vossBetrayalTriggered,
+            crisisEscalationTriggered = state.crisisEscalationTriggered,
             defiantCompanionCallsigns = state.defiantCallsigns,
             retreatedCompanionCallsigns = state.retreatedCallsigns,
             replay = replay

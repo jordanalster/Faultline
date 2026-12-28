@@ -341,6 +341,8 @@ object CampaignJson {
                     put("pers", c.personality.name)
                     put("chem", c.startingChemistry)
                     put("sex", c.sex.name)
+                    put("nonCombat", c.isNonCombat)
+                    put("role", c.stationRole)
                 })
             }
         })
@@ -389,6 +391,7 @@ object CampaignJson {
         })
         put("activeRom", l.activeRomanceId ?: "")
         put("romStills", JSONArray(l.unlockedRomanceStillIds.toList()))
+        put("flags", JSONArray(l.storyFlags.toList()))
     }.toString()
 
     fun decode(raw: String): CampaignLedger {
@@ -460,9 +463,16 @@ object CampaignJson {
                     .getOrDefault(template?.personality ?: CompanionPersonality.STEADY_VETERAN),
                 startingChemistry = c.optString("chem", template?.startingChemistry ?: ""),
                 sex = runCatching { PilotSex.valueOf(c.optString("sex")) }
-                    .getOrDefault(template?.sex ?: PilotSex.MALE)
+                    .getOrDefault(template?.sex ?: PilotSex.MALE),
+                isNonCombat = if (c.has("nonCombat")) c.optBoolean("nonCombat", false) else (template?.isNonCombat ?: false),
+                stationRole = c.optString("role").takeIf { it.isNotBlank() } ?: (template?.stationRole ?: "MECH PILOT")
             )
         }.ifEmpty { CatalogData.INITIAL_COMPANIONS }
+            .let { decoded ->
+                val existingIds = decoded.map { it.id }.toSet()
+                val missingSupport = CatalogData.INITIAL_COMPANIONS.filter { it.isNonCombat && it.id !in existingIds }
+                decoded + missingSupport
+            }
         val csObj = j.optJSONObject("companyScores") ?: JSONObject()
         val companyScores = CompanyClient.entries.associate { cl ->
             cl.name to csObj.optInt(cl.name, 50)
@@ -507,6 +517,8 @@ object CampaignJson {
         val rsArr = j.optJSONArray("romStills") ?: JSONArray()
         val romStills = (0 until rsArr.length()).map { rsArr.getString(it) }.toSet()
         val activeRom = j.optString("activeRom", "").takeIf { it.isNotBlank() }
+        val flagsArr = j.optJSONArray("flags") ?: JSONArray()
+        val storyFlags = (0 until flagsArr.length()).map { flagsArr.getString(it) }.toSet()
         return CampaignLedger(
             callsign = j.optString("callsign", "GRIM"),
             firstName = j.optString("firstName", "Alex"),
@@ -541,12 +553,13 @@ object CampaignJson {
             dropsCompleted = j.optInt("drops", 0),
             enemiesDestroyed = j.optInt("kills", 0),
             dronesIntercepted = j.optInt("pdKills", 0),
-            endingChosen = endingRaw.takeIf { it.isNotBlank() }?.let { runCatching { EndingChoice.valueOf(it) }.getOrNull() },
+            endingChosen = EndingChoice.fromLegacyName(endingRaw),
             permadied = j.optBoolean("permadied", false),
             lastSavedMs = j.optLong("lastSavedMs", 0L),
             romanceScores = romScores,
             activeRomanceId = activeRom,
-            unlockedRomanceStillIds = romStills
+            unlockedRomanceStillIds = romStills,
+            storyFlags = storyFlags
         )
     }
 

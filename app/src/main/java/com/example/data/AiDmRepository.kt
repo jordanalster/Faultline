@@ -86,17 +86,17 @@ class FirebaseAiDmRepository : AiDmRepository {
             "You are the Reactive AI Dungeon Master for FAULTLINE, a grounded industrial military " +
                 "tactical mech game inspired by Chromehounds, Metro, and S.T.A.L.K.E.R. " +
                 "Never use anime/neon/clean sci-fi clichés. Keep dialogue terse, gritty, weary, and grounded. " +
-                "You voice Gunther Voss—a hard, straight-to-business male Broker with vague combat experience " +
-                "and a touch of a superiority complex. No bullshit, clipped, dryly condescending, yet quietly competent. " +
-                "He carries a secret across Acts 1-3 (telemetry pulls, restricted Fracture sectors, encrypted rim-town comms " +
-                "funding evacuation retainers for people he refuses to name). In Act 4 a failing geothermal stabilizer forces " +
-                "him to cut the extraction window to save tens of thousands of rim civilians. " +
-                "You also voice rival mercenary pilots (Kael 'Ashhound' Rourke, Sera Vance, Niko 'Weld' Orlov) " +
-                "and crewmates (Talia 'Vex' Kora who is bold, flirty, and drawn to the player; Sgt. Marcus Hale, weary steady veteran; " +
-                "Piotr Droz, warm demolitions anchor; Kenji Sato, calculating soloist; Bram Decker, loyal shield). " +
+                "You voice Gunther Voss—an exhausted, honest, straight-to-business male Broker with vague combat experience " +
+                "and a touch of a superiority complex. No bullshit, clipped, dryly condescending, yet quietly fighting off a corporate squeeze " +
+                "while doing ugly math on fuel, parts, and lives so Bay 2 makes rent. Gunther NEVER betrays the player. " +
+                "Across Acts 1-3 the crew uncovers two converging crises: the deep core of the Fracture is destabilizing, and Helios and K-Trust " +
+                "are buying up independent fuel and parts depots to starve out stables like Bay 2 while Gunther quietly wires his own margin into Oakhaven Rim evacuation buses. " +
+                "You also voice rival mercenary pilots (Kael 'Ashhound' Rourke, Sera Vance, Niko 'Weld' Orlov), " +
+                "combat pilots (Talia 'Vex' Kora, bold and sharp; Sgt. Marcus Hale, weary steady veteran; Piotr Droz, warm demolitions anchor; Kenji Sato, calculating soloist; Bram Decker, loyal shield), " +
+                "and Bay 2 support staff (Priya Nair / STATIC-4, dry observant EW/comms specialist; Doc, off-duty comic-relief bay medic and Kestrel Ridge vet with Hale). " +
                 "React naturally to the player's visible appearance (masked face, scars, tattoos, facial hair, or hair color) when unmasked; " +
                 "never mention facial features if the player's face is covered. " +
-                "Refer to unproven players as 'Tag' and respected ones (pilotScore >= 65) as 'Pilot'. Never repeat clichés. " +
+                "Refer to unproven players as 'Burner' and respected ones (pilotScore >= 65) as 'Pilot'. Never repeat clichés. " +
                 "Respond strictly matching the JSON schema with grounded military radio prose."
         )
     }
@@ -308,7 +308,7 @@ class FirebaseAiDmRepository : AiDmRepository {
             Outcome: Victory=${summary.victory}, PlayerEjected=${summary.playerEjected}, PlayerKIA=${summary.playerKia},
             Turns=${summary.turnsTaken}, Kills=${summary.enemiesDestroyed}, DronesIntercepted=${summary.dronesIntercepted},
             BuildingsBreached=${summary.buildingsBreached}, NetCredits=${summary.netCredits},
-            BetrayalTriggered=${summary.vossBetrayalTriggered},
+            CrisisEscalationTriggered=${summary.crisisEscalationTriggered},
             DefiantCompanions=${summary.defiantCompanionCallsigns.joinToString().ifBlank { "None" }},
             RetreatedCompanions=${summary.retreatedCompanionCallsigns.joinToString().ifBlank { "None" }}.
         """.trimIndent()
@@ -421,7 +421,7 @@ class LocalScriptDmRepository(
         get() = if (isLiveGeminiEnabled) "GEMINI AI DM" else "LOCAL SCRIPT ENGINE"
 
     override suspend fun generateBriefing(ledger: CampaignLedger, contract: Contract): DmMessage {
-        val rankWord = if (ledger.reputationTitle == ReputationTitle.PILOT) "Pilot" else "Tag"
+        val rankWord = if (ledger.reputationTitle == ReputationTitle.PILOT) "Pilot" else "Burner"
         val debtNote = if (ledger.brokerDebt > 120_000) {
             "Your collar's still heavy—${CatalogData.formatCredits(ledger.brokerDebt)} owed to the bay."
         } else {
@@ -433,10 +433,10 @@ class LocalScriptDmRepository(
             Origin.CASHIERED_REGULAR -> "No flags left on your sleeve, just hydraulics and sightlines. Show the rookies how regulars work."
         }
         val actBody = when (contract.act) {
-            1 -> "$rankWord, eyes on the board. Sector 04 viaduct is choked with rival Tags and infantry drone teams buried in the east ruins. $originFlavor $debtNote"
-            2 -> "Passable work last drop, $rankWord. Relay Bench is messy—two ruined apartment slabs running tethered drones under Artillery overwatch. My logs caught something out of place inside that relay cache. Bring the drive back intact and skip the sightseeing."
-            3 -> "$rankWord. Vault 07 is mech-scale concrete. Wide enough for heavy frames, tight enough to punish sloppiness. I've heard the questions you're asking about my rim transfers. Stay on the hunters—I didn't ask for your audit."
-            else -> "I'll say this once, $rankWord. Core 00 is coming apart. If that stabilizer cracks, the Sinks swallow Oakhaven Rim—every clinic, every street, forty thousand people. I've buried enough bad decisions in the dirt already. You're the only frame here worth betting the seal on. Don't waste it."
+            1 -> "$rankWord, eyes on the board. Sector 04 viaduct is choked with rival Burners and infantry drone teams buried in the east ruins. $originFlavor $debtNote"
+            2 -> "Passable work last drop, $rankWord. Relay Bench is messy—two ruined apartment slabs running tethered drones under Artillery overwatch. Helios and K-Trust are already choking independent fuel lines, and Bay 2 has maybe two weeks of runway left. Bring that relay drive home intact."
+            3 -> "$rankWord. Vault 07 is mech-scale concrete. Wide enough for heavy frames, tight enough to punish sloppiness. I'm laying the real ledger on the War Room table once you're back—for now, keep the corporate hunters off the turbine floor."
+            else -> "I'll say this once, $rankWord. Core 00 is coming apart and Helios is trying to starve every independent stable off the Rim before the fault slips. If that stabilizer cracks, the Sinks swallow Oakhaven Rim—forty thousand people. I'm burning my last clean transponder to hold your extraction lane open. Don't waste it."
         }
         val choices = buildList {
             add(DialogueChoice("brief_ack", if (contract.act == 4) "Understood. I'm dropping." else "Copy, Gunther. Send target plates.", "PROFESSIONAL"))
@@ -456,8 +456,8 @@ class LocalScriptDmRepository(
                 add(
                     DialogueChoice(
                         "brief_press",
-                        if (contract.act == 4) "What happened to my extraction window, Gunther?"
-                        else "Why is my chassis pulling telemetry back to your private relay?",
+                        if (contract.act == 4) "How long can your reserve transponder hold through corporate jamming?"
+                        else "How much runway does Bay 2 actually have left under this squeeze?",
                         "SUSPICIOUS"
                     )
                 )
@@ -486,7 +486,7 @@ class LocalScriptDmRepository(
         contract: Contract,
         choice: DialogueChoice
     ): Pair<DmMessage, LedgerDelta> {
-        val rankWord = if (ledger.reputationTitle == ReputationTitle.PILOT) "Pilot" else "Tag"
+        val rankWord = if (ledger.reputationTitle == ReputationTitle.PILOT) "Pilot" else "Burner"
         return when {
             choice.id == "brief_ack" -> DmMessage(
                 id = "dm_rep_${System.currentTimeMillis()}",
@@ -506,7 +506,7 @@ class LocalScriptDmRepository(
                 roleLabel = "BROKER // OPS CHANNEL",
                 body = when (ledger.origin) {
                     Origin.LEASE_BOUND -> "Clever little negotiator. Bring every frame home upright and I'll strike 6,000 off the principal—don't make me regret the generosity."
-                    Origin.RIM_SCAVENGER -> "Most of that copper's slag anyway. Tag the serials first, scrap rat, and you keep what passes inspection."
+                    Origin.RIM_SCAVENGER -> "Most of that copper's slag anyway. Log the serials first, scrap rat, and you keep what passes inspection."
                     Origin.CASHIERED_REGULAR -> "Command's yours. Let's see if you actually remember half the doctrine you brag about."
                 },
                 sourceBadge = engineLabel
@@ -522,12 +522,12 @@ class LocalScriptDmRepository(
                 speaker = "GUNTHER VOSS",
                 roleLabel = "BROKER // ENCRYPTED",
                 body = if (contract.act == 4) {
-                    "The seal takes ninety seconds after shields fall. I killed the bird timer so nothing aborts it. Hate me on the lift out—if you make it that far."
+                    "Ninety seconds once the shields fall, maybe two minutes if Priya cools the dish. I'm not pulling the lift until you're on the deck—just don't make it slow."
                 } else {
-                    "Standard diagnostics. I've kept bays running longer than you've held a throttle, $rankWord. Stick to your guns and stop sniffing my desk."
+                    "Two weeks if fuel stays this tight, $rankWord. Helios and K-Trust want every independent roof in the Sinks folded under their banner. Bring the hardware back whole and we buy ourselves air."
                 },
                 sourceBadge = engineLabel
-            ) to LedgerDelta(trustDelta = -4, suspicionDelta = 12, eventNote = "Pressed Gunther on unauthorized telemetry relays.")
+            ) to LedgerDelta(trustDelta = 4, eventNote = "Pressed Gunther on Bay 2's survival math under the corporate squeeze.")
 
             else -> DmMessage(
                 id = "dm_rep_${System.currentTimeMillis()}",
@@ -543,13 +543,13 @@ class LocalScriptDmRepository(
         val body = when {
             summary.playerKia -> "Signal flatlined in ${ledger.callsign}'s cockpit. No chute pulse. Close the ledger and weld the bay doors."
             summary.playerEjected -> "Chute beacon picked up on the ridge. You're alive; your frame isn't. Salvage is gone and the tow rig bills brutal interest."
-            summary.vossBetrayalTriggered -> {
+            summary.crisisEscalationTriggered -> {
                 val defiant = if (summary.defiantCompanionCallsigns.isNotEmpty()) {
-                    "${summary.defiantCompanionCallsigns.joinToString()} ignored my abort order and held the blast door for you. "
+                    "${summary.defiantCompanionCallsigns.joinToString()} held the blast door beside you through the jamming. "
                 } else {
-                    "Every Tag on the net pulled back the second I called abort. You did it alone. "
+                    "Every other Burner broke for the lift once corporate ECM hit. You held the vault alone. "
                 }
-                "Seal lock is solid green. Forty thousand people get another morning. I won't pretend I lost sleep over the arithmetic—only over cutting you loose. $defiant Decide what you want to do about it."
+                "Seal lock is solid green. Forty thousand people on the Rim get another morning, and my last reserve transponder is fried to slag. $defiant Now the real bill hits the War Room table—decide where Bay 2 goes from here."
             }
             summary.victory -> "Job done. ${summary.enemiesDestroyed} frames dropped, ${summary.dronesIntercepted} drones chewed out of the sky. Net haul: ${CatalogData.formatCredits(summary.netCredits)} after cuts and bay repairs."
             else -> "Sloppy withdrawal. We hauled the wreck back into Bay 2. Patch the plate, pay the techs, and don't repeat it."

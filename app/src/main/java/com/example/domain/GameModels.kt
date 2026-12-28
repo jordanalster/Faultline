@@ -244,7 +244,7 @@ data class PilotStats(
 )
 
 enum class ReputationTitle(val label: String) {
-    TAG("TAG"),
+    BURNER("BURNER"),
     PILOT("PILOT")
 }
 
@@ -504,7 +504,9 @@ enum class CompanionPersonality(
     BOLD_FLANKER("BOLD FLANKER", "Impulsive rim ace. Takes risky cuts and leans into chemistry.", -1),
     TEAM_ANCHOR("TEAM ANCHOR", "Methodical siege specialist. Clears problems before asking.", 2),
     PRAGMATIC_SOLOIST("SOLOIST", "Transactional wire-walker. Plays safe angles and protects payout.", -2),
-    SHIELD_BEARER("SHIELD BEARER", "Fierce loyal escort. Steps into fire for squadmates.", 2)
+    SHIELD_BEARER("SHIELD BEARER", "Fierce loyal escort. Steps into fire for squadmates.", 2),
+    EW_SPECIALIST("EW SPECIALIST", "Dry, sharp signal-intel operator watching the EM floor from Bay 2.", 2),
+    FIELD_MEDIC("FIELD MEDIC", "Dry off-duty comic relief; dead-sober, steady-handed medic when doors open.", 2)
 }
 
 data class Companion(
@@ -526,10 +528,12 @@ data class Companion(
     val bio: String,
     val personality: CompanionPersonality = CompanionPersonality.STEADY_VETERAN,
     val startingChemistry: String = "",
-    val sex: PilotSex = PilotSex.MALE
+    val sex: PilotSex = PilotSex.MALE,
+    val isNonCombat: Boolean = false,
+    val stationRole: String = "MECH PILOT"
 ) {
     val callsPlayerPilot: Boolean get() = respectScore >= 65
-    val titleForPlayer: String get() = if (callsPlayerPilot) "PILOT" else "TAG"
+    val titleForPlayer: String get() = if (callsPlayerPilot) "PILOT" else "BURNER"
 }
 
 data class ClueRecord(
@@ -583,21 +587,34 @@ enum class EndingChoice(
     val title: String,
     val summary: String
 ) {
-    FINISH_SEAL(
+    THE_BUYOUT(
         "A",
-        "Finish the Seal on Your Terms",
-        "You lock down the geothermal stabilizer manually, saving the rim towns on your own terms—never Gunther's. The Sinks remember a Pilot who stayed."
+        "The Buyout — The Stable Splits",
+        "Take a corporate umbrella to fund the Fracture fix and keep Bay 2's lights on. Everyone gets paid and survives, but the crew fractures over selling their independence—and the people who came to the Sinks to stay free walk out the bay doors for good."
     ),
-    HUNT_VOSS(
+    INHERIT_THE_CHAIR(
         "B",
-        "Hunt Gunther Voss Down",
-        "You crawl out of the Fracture with soot in your lungs and an open warrant on Gunther's bunker. No contract outlives a broken extraction window."
+        "Inherit the Chair — Outlaw Bay",
+        "Refuse to fold. The corporate squeeze hits Gunther directly—a retaliation hit puts him in Doc's med-bay while warrants lock him out. You step into the Broker's chair, take Bay 2 off-grid, and inherit the ugly math of keeping ammo in Hale's hopper and power on Priya's console yourself."
     ),
-    BURN_BROKERAGE(
+    BAD_MATH(
         "C",
-        "Burn the Brokerage & Walk Away",
-        "You dump every encrypted telemetry pull onto the border relays, torch the debt ledgers, and vanish into the ash flats without a callsign."
-    )
+        "Bad Math — Burn the Ledger",
+        "Reject both corporate terms and Gunther's survival math to protect the Rimline settlements directly. Whoever trusts you enough drops into the Fracture beside you anyway—saving thousands on the Rim while torching Bay 2's credit, contracts, and half the crew's future."
+    );
+
+    companion object {
+        fun fromLegacyName(raw: String?): EndingChoice? {
+            if (raw.isNullOrBlank()) return null
+            runCatching { valueOf(raw) }.getOrNull()?.let { return it }
+            return when (raw) {
+                "FINISH_SEAL" -> THE_BUYOUT
+                "HUNT_VOSS" -> INHERIT_THE_CHAIR
+                "BURN_BROKERAGE" -> BAD_MATH
+                else -> null
+            }
+        }
+    }
 }
 
 data class CampaignLedger(
@@ -639,10 +656,11 @@ data class CampaignLedger(
     val lastSavedMs: Long = 0L,
     val romanceScores: Map<String, Int> = emptyMap(), // Hidden — never shown numerically!
     val activeRomanceId: String? = null,
-    val unlockedRomanceStillIds: Set<String> = emptySet()
+    val unlockedRomanceStillIds: Set<String> = emptySet(),
+    val storyFlags: Set<String> = emptySet()
 ) {
     val reputationTitle: ReputationTitle
-        get() = if (pilotScore >= 65) ReputationTitle.PILOT else ReputationTitle.TAG
+        get() = if (pilotScore >= 65) ReputationTitle.PILOT else ReputationTitle.BURNER
 
     val fullName: String
         get() = "$firstName $lastName".trim().ifBlank { callsign }
@@ -683,7 +701,7 @@ data class CampaignLedger(
         CompanyStandingTier.fromScore(companyScore(client))
 }
 
-val ROMANCEABLE_COMPANION_IDS: Set<String> = setOf("cmp_kestrel", "cmp_hale", "cmp_droz", "cmp_sato")
+val ROMANCEABLE_COMPANION_IDS: Set<String> = setOf("cmp_kestrel", "cmp_priya", "cmp_hale", "cmp_droz", "cmp_sato")
 
 data class DialogueChoice(
     val id: String,

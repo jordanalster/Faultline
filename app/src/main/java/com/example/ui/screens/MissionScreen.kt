@@ -360,7 +360,7 @@ fun MissionScreen(
                 ) {
                     BunkerPanel(
                         title = activeScene.title,
-                        accentColor = if (activeScene.id == "act4_betrayal") HazardRed else AmberTelemetry,
+                        accentColor = if (activeScene.id == "act4_crisis") HazardRed else AmberTelemetry,
                         rightTag = activeScene.channelTag
                     ) {
                         Column(
@@ -511,7 +511,7 @@ fun MissionScreen(
                         title = when {
                             pendingSummary.playerKia -> "PILOT KIA — SIGNAL LOST"
                             pendingSummary.playerEjected -> "EMERGENCY EJECTION"
-                            pendingSummary.vossBetrayalTriggered -> "CORE SEAL LOCKED — ACT 4 CLIMAX"
+                            pendingSummary.crisisEscalationTriggered -> "CORE SEAL LOCKED — ACT 4 CLIMAX"
                             pendingSummary.victory -> "CONTRACT CLEARED"
                             else -> "MISSION FAILED"
                         },
@@ -539,7 +539,7 @@ fun MissionScreen(
                             }
                         }
                         Spacer(Modifier.height(10.dp))
-                        if (pendingSummary.vossBetrayalTriggered && pendingSummary.victory && !pendingSummary.playerKia) {
+                        if (pendingSummary.crisisEscalationTriggered && pendingSummary.victory && !pendingSummary.playerKia) {
                             Text("CHOOSE YOUR ENDING:", style = MaterialTheme.typography.labelMedium, color = AmberTelemetry)
                             Spacer(Modifier.height(6.dp))
                             EndingChoice.entries.forEach { ec ->

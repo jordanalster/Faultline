@@ -75,8 +75,8 @@ object ShopEconomyEngine {
         }
 
         val accounts = mutableMapOf<String, PilotMarketAccount>()
-        // Crew accounts (actual roster companions)
-        ledger.roster.forEach { cmp ->
+        // Crew accounts (combat mech pilots only — non-combat support staff don't buy mech frames)
+        ledger.roster.filter { !it.isNonCombat }.forEach { cmp ->
             val wallet = when (cmp.id) {
                 "cmp_kestrel" -> 26_000
                 "cmp_hale" -> 21_500
@@ -90,6 +90,8 @@ object ShopEconomyEngine {
                 CompanionPersonality.STEADY_VETERAN -> 0.30f
                 CompanionPersonality.TEAM_ANCHOR -> 0.15f
                 CompanionPersonality.SHIELD_BEARER -> 0.20f
+                CompanionPersonality.EW_SPECIALIST -> 0.90f
+                CompanionPersonality.FIELD_MEDIC -> 0.10f
             }
             val starters = listOf(
                 ShopCatalog.defaultPartFor(ShopPartCategory.HANDHELD, cmp.mechClass),

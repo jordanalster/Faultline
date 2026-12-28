@@ -170,6 +170,7 @@ class MainActivity : ComponentActivity() {
                             audioMuted = audioMuted,
                             onToggleMute = vm::toggleMute,
                             onChoose = vm::chooseStoryOption,
+                            onSkipScene = vm::skipCurrentScene,
                             onProceedToWarRoom = vm::proceedToWarRoom,
                             onAbortToHangar = vm::abortStoryToHangar
                         )

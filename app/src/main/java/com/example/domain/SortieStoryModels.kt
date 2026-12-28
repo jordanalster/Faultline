@@ -4,12 +4,17 @@ import com.example.audio.SfxEvent
 import com.example.ui.components.StoryStillKey
 
 enum class StoryBeatKind {
+    PRE_SORTIE_BRIEFING,
     INSERTION,
     CONTACT,
     COMMS_EXCHANGE,
     ESCALATION,
     BOSS_CLIMAX,
-    AFTERMATH
+    AFTERMATH,
+    POST_SORTIE_SCENE;
+
+    val isNonCombatScene: Boolean
+        get() = this == PRE_SORTIE_BRIEFING || this == POST_SORTIE_SCENE
 }
 
 enum class CameraAngle(
@@ -112,7 +117,33 @@ data class StoryChoice(
     val pilotScoreDelta: Int = 0,
     val triggersEject: Boolean = false,
     val commsModeOverride: CommsChannelMode? = null,
-    val privateWithIds: Set<String> = emptySet()
+    val privateWithIds: Set<String> = emptySet(),
+    val setsFlags: Set<String> = emptySet(),
+    val requiresFlags: Set<String> = emptySet(),
+    val forbiddenFlags: Set<String> = emptySet()
+)
+
+data class AuthoredBeatTemplate(
+    val id: String,
+    val kind: StoryBeatKind,
+    val title: String,
+    val locationBanner: String,
+    val stillKey: StoryStillKey,
+    val cameraAngle: CameraAngle = CameraAngle.WIDE_APPROACH,
+    val commsMode: CommsChannelMode = CommsChannelMode.VID_FEED,
+    val narration: (CampaignLedger, Set<String>) -> String,
+    val dialogueLines: (CampaignLedger, Set<String>) -> List<StorySpeakerLine> = { _, _ -> emptyList() },
+    val choices: (CampaignLedger, Set<String>) -> List<StoryChoice>,
+    val allowWingmanCallouts: Boolean = !kind.isNonCombatScene,
+    val sourceBadge: String = "FIELD SCRIPT",
+    val withWingmanCallsign: ((CampaignLedger) -> String?)? = null,
+    val patchedInIds: ((CampaignLedger) -> Set<String>)? = null,
+    val privateWithIds: ((CampaignLedger) -> Set<String>)? = null
+)
+
+data class AuthoredSortieScript(
+    val contractId: String,
+    val beats: List<AuthoredBeatTemplate>
 )
 
 data class StoryBeat(
@@ -158,6 +189,8 @@ data class SortieStoryState(
     val dronesIntercepted: Int,
     val methodTags: List<String> = emptyList(),
     val usedBeatIdsThisDrop: Set<String> = emptySet(),
+    val pendingStoryFlags: Set<String> = emptySet(),
+    val isAuthoredScript: Boolean = false,
     val bossSubsystems: List<BossSubsystemState> = emptyList(),
     val pendingCompanionDeltas: Map<String, Int> = emptyMap(),
     val trustDeltaAcc: Int = 0,
@@ -165,7 +198,7 @@ data class SortieStoryState(
     val pilotScoreDeltaAcc: Int = 0,
     val defiantCallsigns: List<String> = emptyList(),
     val retreatedCallsigns: List<String> = emptyList(),
-    val vossBetrayalTriggered: Boolean = false,
+    val crisisEscalationTriggered: Boolean = false,
     val lastResolutionLine: String? = null,
     val lastResolutionSpeaker: StorySpeakerLine? = null,
     val finished: Boolean = false,
@@ -203,6 +236,7 @@ data class WarRoomDebriefState(
     val trustDelta: Int,
     val suspicionDelta: Int,
     val companionDeltas: Map<String, Int>,
+    val pendingStoryFlags: Set<String> = emptySet(),
     val tableDialogue: List<StorySpeakerLine>,
     val closingChoices: List<StoryChoice>,
     val closingReply: StorySpeakerLine? = null,
@@ -210,7 +244,7 @@ data class WarRoomDebriefState(
     val clueDiscovered: ClueRecord? = null,
     val enemiesDown: Int,
     val dronesIntercepted: Int,
-    val vossBetrayalTriggered: Boolean,
+    val crisisEscalationTriggered: Boolean,
     val defiantCallsigns: List<String>,
     val retreatedCallsigns: List<String>,
     val sourceBadge: String = "WAR ROOM LOG",
